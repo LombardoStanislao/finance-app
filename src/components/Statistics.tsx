@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { ArrowLeft, TrendingUp, Wallet, Settings, Activity, ChevronDown, Calendar, PiggyBank, Flame, ChevronRight, ArrowRight, Layers } from 'lucide-react'
 import { PieChart, Pie, Cell, ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, BarChart, Bar } from 'recharts'
-import { supabase, type Category, type Transaction } from '../lib/supabase'
+import { supabase, fetchAllPaginated, type Category, type Transaction } from '../lib/supabase'
 import { formatCurrency, cn, formatDate, calculateLiquidity } from '../lib/utils'
 import { useAuth } from '../context/AuthContext'
 
@@ -218,16 +218,18 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
         endDate = `${customEnd}T23:59:59.999Z`
       }
 
-      const { data, error } = await supabase
-        .from('transactions')
-        .select('*')
-        .eq('user_id', user.id)
-        .gte('date', startDate)
-        .lte('date', endDate)
-        .order('date', { ascending: false })
-
-      if (error) throw error
-      setAllTransactions(data || [])
+      const data = await fetchAllPaginated<Transaction>((from, to) =>
+        supabase
+          .from('transactions')
+          .select('*')
+          .eq('user_id', user.id)
+          .gte('date', startDate)
+          .lte('date', endDate)
+          .order('date', { ascending: false })
+          .order('id', { ascending: false })
+          .range(from, to)
+      )
+      setAllTransactions(data)
       setActiveDrillCategory(null)
       setActiveSubCategory(null)
 
@@ -254,20 +256,29 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
         case 'ALL': startDate = new Date(2000, 0, 1); break
       }
 
-      const { data: allTransactionsRaw, error } = await supabase
-        .from('transactions')
-        .select('amount, type, date')
-        .in('type', ['income', 'expense', 'initial'])
-        .eq('user_id', user.id)
-        .order('date', { ascending: true })
-
-      if (error) throw error
+      const allTransactionsRaw = await fetchAllPaginated<Pick<Transaction, 'amount' | 'type' | 'date'>>((from, to) =>
+        supabase
+          .from('transactions')
+          .select('amount, type, date')
+          .in('type', ['income', 'expense', 'initial'])
+          .eq('user_id', user.id)
+          .order('date', { ascending: true })
+          .order('id', { ascending: true })
+          .range(from, to)
+      )
 
       const { data: investments } = await supabase.from('investments').select('current_value').eq('user_id', user.id)
       const investmentsTotal = investments?.reduce((sum, inv) => sum + (inv.current_value || 0), 0) || 0
 
-      const { data: rawForLiq } = await supabase.from('transactions').select('*').eq('user_id', user.id)
-      const currentLiquidity = calculateLiquidity(rawForLiq || [])
+      const rawForLiq = await fetchAllPaginated<Transaction>((from, to) =>
+        supabase
+          .from('transactions')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('id', { ascending: true })
+          .range(from, to)
+      )
+      const currentLiquidity = calculateLiquidity(rawForLiq)
       // I buckets (salvadanai) sono liquidità accantonata, NON patrimonio aggiuntivo
       const realTargetNetWorthToday = currentLiquidity + investmentsTotal
 

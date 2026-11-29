@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { ArrowLeft, ArrowRightLeft, Calendar, Search, Trash2, TrendingDown, TrendingUp, X, Settings, PieChart } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { supabase, type Transaction } from '../lib/supabase'
+import { supabase, fetchAllPaginated, type Transaction } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 
 import { useCategoryTree } from '../hooks/useCategoryTree'
@@ -47,34 +47,35 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
       setLoading(true)
       if (!user) return
 
-      let query = supabase
-        .from('transactions')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('date', { ascending: false })
-        .order('created_at', { ascending: false })
+      const data = await fetchAllPaginated<Transaction>((from, to) => {
+        let query = supabase
+          .from('transactions')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('date', { ascending: false })
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
 
-      // Applica filtri
-      if (filterType !== 'all') query = query.eq('type', filterType)
-      
-      if (filterCategory !== 'all') {
-        const childIds = flatCategories.filter(c => c.parent_id === filterCategory).map(c => c.id)
-        const allRelevantIds = [filterCategory, ...childIds]
-        query = query.in('category_id', allRelevantIds)
-      }
+        // Applica filtri
+        if (filterType !== 'all') query = query.eq('type', filterType)
 
-      if (filterSearch) query = query.ilike('description', `%${filterSearch}%`)
+        if (filterCategory !== 'all') {
+          const childIds = flatCategories.filter(c => c.parent_id === filterCategory).map(c => c.id)
+          const allRelevantIds = [filterCategory, ...childIds]
+          query = query.in('category_id', allRelevantIds)
+        }
 
-      // Filtri Data
-      if (dateFrom) query = query.gte('date', dateFrom)
-      if (dateTo) query = query.lte('date', `${dateTo}T23:59:59`)
+        if (filterSearch) query = query.ilike('description', `%${filterSearch}%`)
 
-      const { data, error } = await query
+        // Filtri Data
+        if (dateFrom) query = query.gte('date', dateFrom)
+        if (dateTo) query = query.lte('date', `${dateTo}T23:59:59`)
 
-      if (error) throw error
+        return query.range(from, to)
+      })
 
       // Filtra le distribuzioni automatiche dalla vista principale per pulizia
-      const filteredData = (data || []).filter(t => !t.description?.startsWith('Distribuzione automatica'))
+      const filteredData = data.filter(t => !t.description?.startsWith('Distribuzione automatica'))
 
       setTransactions(filteredData)
     } catch (error) {
@@ -144,28 +145,28 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
             let totalInvestedToRevert = 0
 
             for (const sib of siblings) {
-                if (sib.type === 'transfer') totalInvestedToRevert += sib.amount
-                if ((sib as any).asset_quantity) totalQtyToRevert += (sib as any).asset_quantity
-                await supabase.from('transactions').delete().eq('id', sib.id) // Elimina direttamente qua
+              if (sib.type === 'transfer') totalInvestedToRevert += sib.amount
+              if ((sib as any).asset_quantity) totalQtyToRevert += (sib as any).asset_quantity
+              await supabase.from('transactions').delete().eq('id', sib.id) // Elimina direttamente qua
             }
 
             const currentQty = investment.quantity || 0
             const currentInvested = investment.invested_amount || 0
             const newQty = Math.max(0, currentQty - totalQtyToRevert)
             const newInvested = Math.max(0, currentInvested + totalInvestedToRevert)
-            
+
             let newCurrentValue = 0
             if (currentQty > 0) {
-                const pricePerShare = investment.current_value / currentQty
-                newCurrentValue = (Math.round((pricePerShare * newQty) * 100) / 100)
+              const pricePerShare = investment.current_value / currentQty
+              newCurrentValue = (Math.round((pricePerShare * newQty) * 100) / 100)
             } else if (newQty > 0) {
-                newCurrentValue = newInvested
+              newCurrentValue = newInvested
             }
 
             await supabase.from('investments').update({
-                quantity: newQty,
-                invested_amount: newInvested,
-                current_value: newCurrentValue
+              quantity: newQty,
+              invested_amount: newInvested,
+              current_value: newCurrentValue
             }).eq('id', investment.id)
 
             loadTransactions()
@@ -363,7 +364,7 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
                 className="w-full bg-gray-50 border-none rounded-xl py-2.5 pl-10 pr-4 text-sm font-medium text-gray-700 focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
               >
                 <option value="all">Tutte le Categorie</option>
-                
+
                 {(filterType === 'all' || filterType === 'income') && categoryTree.some(c => c.type === 'income') && (
                   <optgroup label="⤵ ENTRATE">
                     {categoryTree
@@ -473,14 +474,14 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
         {/* SOMMARIO RICERCA */}
         {!loading && transactions.length > 0 && (filterType !== 'all' || filterCategory !== 'all' || filterSearch.trim() !== '' || dateFrom !== '' || dateTo !== '') && (
           <div className="bg-gray-900 rounded-2xl p-4 shadow-lg text-white grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2">
-             <div className="space-y-1">
-               <span className="text-[10px] uppercase font-bold text-gray-400 block">Totale Entrate</span>
-               <span className="text-xl font-black text-emerald-400">+{formatCurrency(transactions.filter(t => t.type === 'income').reduce((acc, t) => acc + Math.abs(t.amount), 0))}</span>
-             </div>
-             <div className="space-y-1 text-right">
-               <span className="text-[10px] uppercase font-bold text-gray-400 block">Totale Uscite</span>
-               <span className="text-xl font-black text-rose-400">-{formatCurrency(transactions.filter(t => t.type === 'expense').reduce((acc, t) => acc + Math.abs(t.amount), 0))}</span>
-             </div>
+            <div className="space-y-1">
+              <span className="text-[10px] uppercase font-bold text-gray-400 block">Totale Entrate</span>
+              <span className="text-xl font-black text-emerald-400">+{formatCurrency(transactions.filter(t => t.type === 'income').reduce((acc, t) => acc + Math.abs(t.amount), 0))}</span>
+            </div>
+            <div className="space-y-1 text-right">
+              <span className="text-[10px] uppercase font-bold text-gray-400 block">Totale Uscite</span>
+              <span className="text-xl font-black text-rose-400">-{formatCurrency(transactions.filter(t => t.type === 'expense').reduce((acc, t) => acc + Math.abs(t.amount), 0))}</span>
+            </div>
           </div>
         )}
 

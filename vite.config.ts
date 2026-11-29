@@ -33,22 +33,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\/.*/i,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'supabase-api-cache',
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24 * 7, // 7 days
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-        ],
+        // Runtime caching rimosso: le API Supabase con dati finanziari
+        // non devono MAI essere servite dalla cache del Service Worker.
+        // Il NetworkFirst poteva servire snapshot fino a 7 giorni vecchie
+        // in caso di rete lenta/assente, amplificando il bug del troncamento.
       },
       devOptions: {
         enabled: true,

@@ -10,6 +10,32 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
+const SUPABASE_PAGE_SIZE = 1000
+
+/**
+ * Scarica tutte le righe di una query Supabase paginando a blocchi di 1000.
+ * PostgREST tronca le risposte singole a `max-rows` (default 1000) anche con `.limit()` più alto.
+ */
+export async function fetchAllPaginated<T>(
+  buildQuery: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: any }>
+): Promise<T[]> {
+  const allRows: T[] = []
+  let from = 0
+
+  while (true) {
+    const to = from + SUPABASE_PAGE_SIZE - 1
+    const { data, error } = await buildQuery(from, to)
+    if (error) throw error
+    if (!data || data.length === 0) break
+
+    allRows.push(...data)
+    if (data.length < SUPABASE_PAGE_SIZE) break
+    from += SUPABASE_PAGE_SIZE
+  }
+
+  return allRows
+}
+
 // Database types
 export interface Transaction {
   id: string

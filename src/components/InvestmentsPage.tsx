@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext } from 'react'
 import { ArrowLeft, Plus, Trash2, X, TrendingUp, PieChart, Landmark, Bitcoin, Box, ScrollText, Settings, RefreshCw, PenLine, Loader2, BookOpen, ArrowDown, ArrowUp, History, Info, Wallet, Calculator, ArrowRightLeft, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { supabase, type Investment, type Transaction } from '../lib/supabase'
+import { supabase, fetchAllPaginated, type Investment, type Transaction } from '../lib/supabase'
 import { formatCurrency, formatDate, cn, calculateLiquidity, roundCurrency } from '../lib/utils'
 import { useAuth } from '../context/AuthContext'
 import { PrivacyContext } from '../context/PrivacyContext'
@@ -108,8 +108,15 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
     async function fetchLiquidity() {
         try {
             if (!user) return
-            const { data } = await supabase.from('transactions').select('*').eq('user_id', user.id)
-            const total = calculateLiquidity(data || [])
+            const data = await fetchAllPaginated<Transaction>((from, to) =>
+                supabase
+                    .from('transactions')
+                    .select('*')
+                    .eq('user_id', user.id)
+                    .order('id', { ascending: true })
+                    .range(from, to)
+            )
+            const total = calculateLiquidity(data)
             setCurrentLiquidity(total)
         } catch (error) { console.error("Err liquidity", error) }
     }
@@ -656,18 +663,19 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                         <div className="space-y-3 opacity-60 hover:opacity-100 transition-opacity">
                             {closedInvestments.map(item => {
                                 return (
-                                <div key={item.id} onClick={() => openDetail(item)} className="bg-gray-100 p-4 rounded-xl border border-gray-200 flex items-center justify-between group active:scale-[0.99] transition-transform cursor-pointer">
-                                    <div className="min-w-0 pr-4">
-                                        <div className="flex items-center gap-2">
-                                            <p className="font-bold text-gray-600 text-base line-through decoration-gray-300">{item.name || item.type}</p>
-                                            <span className="bg-gray-200 text-gray-500 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">Chiusa</span>
-                                        </div>
-                                        <div className="flex flex-col mt-1 gap-0.5">
-                                            {item.ticker && <span className="text-[10px] text-gray-400 font-mono">{item.ticker}</span>}
+                                    <div key={item.id} onClick={() => openDetail(item)} className="bg-gray-100 p-4 rounded-xl border border-gray-200 flex items-center justify-between group active:scale-[0.99] transition-transform cursor-pointer">
+                                        <div className="min-w-0 pr-4">
+                                            <div className="flex items-center gap-2">
+                                                <p className="font-bold text-gray-600 text-base line-through decoration-gray-300">{item.name || item.type}</p>
+                                                <span className="bg-gray-200 text-gray-500 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">Chiusa</span>
+                                            </div>
+                                            <div className="flex flex-col mt-1 gap-0.5">
+                                                {item.ticker && <span className="text-[10px] text-gray-400 font-mono">{item.ticker}</span>}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            )})}
+                                )
+                            })}
                         </div>
                     </div>
                 )}

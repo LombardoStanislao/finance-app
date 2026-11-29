@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { DatabaseBackup, Download, Upload, AlertOctagon } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { supabase } from '../../lib/supabase'
+import { supabase, fetchAllPaginated } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
 
 interface DataSettingsProps {
@@ -19,11 +19,15 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
         try {
             if (!user) throw new Error("Utente non trovato")
 
-            const fetchAll = async (table: string) => {
-                const { data, error } = await supabase.from(table).select('*').eq('user_id', user.id)
-                if (error) throw error;
-                return data || [];
-            }
+            const fetchAll = (table: string) =>
+                fetchAllPaginated<any>((from, to) =>
+                    supabase
+                        .from(table)
+                        .select('*')
+                        .eq('user_id', user.id)
+                        .order('id', { ascending: true })
+                        .range(from, to)
+                )
 
             const { data: profile, error: profErr } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()
             if (profErr) throw new Error("Profilo Export: " + profErr.message)

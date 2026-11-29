@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { TrendingUp, TrendingDown, Wallet, PiggyBank, Trash2, Settings, ArrowRightLeft, BookOpen, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { supabase, type Transaction, type Category } from '../lib/supabase'
+import { supabase, fetchAllPaginated, type Transaction, type Category } from '../lib/supabase'
 import { formatDate, cn, calculateLiquidity, roundCurrency } from '../lib/utils'
 import TransactionForm from './TransactionForm'
 import { ErrorBoundary } from '../ErrorBoundary'
@@ -64,9 +64,9 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
 
   useEffect(() => {
     if (user) {
-        const name = user?.user_metadata?.display_name
-        setDisplayName(name || user?.email?.split('@')[0] || 'Utente')
-        fetchData()
+      const name = user?.user_metadata?.display_name
+      setDisplayName(name || user?.email?.split('@')[0] || 'Utente')
+      fetchData()
     }
   }, [user, profileUpdated])
 
@@ -76,14 +76,22 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
       if (!user) { setLoading(false); return }
 
       // 1. Fetch Dati
-      const [catRes, transRes, invRes] = await Promise.all([
+      const [catRes, transactions, invRes] = await Promise.all([
         supabase.from('categories').select('*').eq('user_id', user.id),
-        supabase.from('transactions').select('*').eq('user_id', user.id).order('date', { ascending: false }).order('created_at', { ascending: false }),
+        fetchAllPaginated<Transaction>((from, to) =>
+          supabase
+            .from('transactions')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('date', { ascending: false })
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: false })
+            .range(from, to)
+        ),
         supabase.from('investments').select('*').eq('user_id', user.id)
       ])
 
       const categoriesList = catRes.data || []
-      const transactions = transRes.data || []
       const investmentsList = invRes.data || []
 
       setCategories(categoriesList)
@@ -217,28 +225,28 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
             let totalInvestedToRevert = 0
 
             for (const sib of siblings) {
-                if (sib.type === 'transfer') totalInvestedToRevert += sib.amount
-                if ((sib as any).asset_quantity) totalQtyToRevert += (sib as any).asset_quantity
-                await supabase.from('transactions').delete().eq('id', sib.id) 
+              if (sib.type === 'transfer') totalInvestedToRevert += sib.amount
+              if ((sib as any).asset_quantity) totalQtyToRevert += (sib as any).asset_quantity
+              await supabase.from('transactions').delete().eq('id', sib.id)
             }
 
             const currentQty = investment.quantity || 0
             const currentInvested = investment.invested_amount || 0
             const newQty = Math.max(0, currentQty - totalQtyToRevert)
             const newInvested = Math.max(0, currentInvested + totalInvestedToRevert)
-            
+
             let newCurrentValue = 0
             if (currentQty > 0) {
-                const pricePerShare = investment.current_value / currentQty
-                newCurrentValue = (Math.round((pricePerShare * newQty) * 100) / 100)
+              const pricePerShare = investment.current_value / currentQty
+              newCurrentValue = (Math.round((pricePerShare * newQty) * 100) / 100)
             } else if (newQty > 0) {
-                newCurrentValue = newInvested
+              newCurrentValue = newInvested
             }
 
             await supabase.from('investments').update({
-                quantity: newQty,
-                invested_amount: newInvested,
-                current_value: newCurrentValue
+              quantity: newQty,
+              invested_amount: newInvested,
+              current_value: newCurrentValue
             }).eq('id', investment.id)
 
             fetchData()
@@ -478,7 +486,7 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
                 const isOver = budget.spent > Number(budget.category.budget_limit)
                 const isWarning = !isOver && budget.percentage > 80
                 const barColor = isOver ? 'bg-rose-500' : isWarning ? 'bg-amber-500' : 'bg-blue-500'
-                
+
                 return (
                   <div key={budget.category.id} className="min-w-[200px] bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col snap-start">
                     <div className="flex justify-between items-start mb-3">

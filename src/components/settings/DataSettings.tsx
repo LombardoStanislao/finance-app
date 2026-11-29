@@ -1,8 +1,31 @@
 import { useState, useRef } from 'react'
 import { DatabaseBackup, Download, Upload, AlertOctagon } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { supabase, fetchAllPaginated } from '../../lib/supabase'
+import {
+    supabase,
+    fetchAllPaginated,
+    type Category,
+    type Bucket,
+    type Investment,
+    type Transaction,
+    type RecurringTransaction,
+    type Profile,
+} from '../../lib/supabase'
+import { getErrorMessage } from '../../lib/utils'
 import { useAuth } from '../../context/AuthContext'
+
+interface BackupDataPayload {
+    version: string
+    export_date: string
+    data: {
+        profile?: Partial<Profile> | null
+        categories?: Category[]
+        buckets?: Bucket[]
+        investments?: Investment[]
+        transactions?: Transaction[]
+        recurring_transactions?: RecurringTransaction[]
+    }
+}
 
 interface DataSettingsProps {
     onProfileUpdate: () => void
@@ -19,8 +42,8 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
         try {
             if (!user) throw new Error("Utente non trovato")
 
-            const fetchAll = (table: string) =>
-                fetchAllPaginated<any>((from, to) =>
+            const fetchAll = <T,>(table: string) =>
+                fetchAllPaginated<T>((from, to) =>
                     supabase
                         .from(table)
                         .select('*')
@@ -32,16 +55,16 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
             const { data: profile, error: profErr } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle()
             if (profErr) throw new Error("Profilo Export: " + profErr.message)
 
-            const backupData = {
+            const backupData: BackupDataPayload = {
                 version: "1.0",
                 export_date: new Date().toISOString(),
                 data: {
                     profile,
-                    categories: await fetchAll('categories'),
-                    buckets: await fetchAll('buckets'),
-                    investments: await fetchAll('investments'),
-                    transactions: await fetchAll('transactions'),
-                    recurring_transactions: await fetchAll('recurring_transactions')
+                    categories: await fetchAll<Category>('categories'),
+                    buckets: await fetchAll<Bucket>('buckets'),
+                    investments: await fetchAll<Investment>('investments'),
+                    transactions: await fetchAll<Transaction>('transactions'),
+                    recurring_transactions: await fetchAll<RecurringTransaction>('recurring_transactions')
                 }
             }
 
@@ -56,8 +79,8 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
             document.body.removeChild(a)
             URL.revokeObjectURL(url)
 
-        } catch (e: any) {
-            toast.error("Errore durante l'esportazione: " + e.message)
+        } catch (e: unknown) {
+            toast.error("Errore durante l'esportazione: " + getErrorMessage(e))
         } finally {
             setBackupLoading(false)
         }
@@ -75,7 +98,7 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
         setBackupLoading(true)
         try {
             const text = await file.text()
-            const json = JSON.parse(text)
+            const json = JSON.parse(text) as Partial<BackupDataPayload>
 
             if (!json.version || !json.data) {
                 throw new Error("Il file JSON non è un pacchetto di backup valido.")
@@ -100,31 +123,31 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
             const mapId = (oldId: string | null, map: Record<string, string>) => oldId ? (map[oldId] || null) : null
             
             const catMap: Record<string, string> = {}
-            const newCategories = (bCats || []).map((c: any) => {
+            const newCategories: Category[] = (bCats || []).map((c) => {
                 const newId = crypto.randomUUID()
                 catMap[c.id] = newId
                 return { ...c, id: newId, user_id: user.id }
             })
             
-            newCategories.forEach((c: any) => {
+            newCategories.forEach((c) => {
                 if (c.parent_id) c.parent_id = catMap[c.parent_id] || null
             })
 
             const bucketMap: Record<string, string> = {}
-            const newBuckets = (bBuckets || []).map((b: any) => {
+            const newBuckets: Bucket[] = (bBuckets || []).map((b) => {
                 const newId = crypto.randomUUID()
                 bucketMap[b.id] = newId
                 return { ...b, id: newId, user_id: user.id }
             })
 
             const invMap: Record<string, string> = {}
-            const newInvestments = (bInvs || []).map((i: any) => {
+            const newInvestments: Investment[] = (bInvs || []).map((i) => {
                 const newId = crypto.randomUUID()
                 invMap[i.id] = newId
                 return { ...i, id: newId, user_id: user.id }
             })
 
-            const newRecurring = (bRecs || []).map((r: any) => {
+            const newRecurring: RecurringTransaction[] = (bRecs || []).map((r) => {
                 const newId = crypto.randomUUID()
                 return { 
                     ...r, 
@@ -135,7 +158,7 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
                 }
             })
 
-            const newTransactions = (bTrans || []).map((t: any) => {
+            const newTransactions: Transaction[] = (bTrans || []).map((t) => {
                 const newId = crypto.randomUUID()
                 return { 
                     ...t, 
@@ -147,8 +170,8 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
                 }
             })
 
-            const parents = newCategories.filter((c: any) => !c.parent_id)
-            const children = newCategories.filter((c: any) => c.parent_id)
+            const parents = newCategories.filter((c) => !c.parent_id)
+            const children = newCategories.filter((c) => c.parent_id)
             if (parents.length > 0) {
                 const { error } = await supabase.from('categories').insert(parents)
                 if (error) throw new Error("Padri SC: " + error.message)
@@ -181,9 +204,9 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
             toast.success("✅ Ripristino completato con successo! Dati e impostazioni P.IVA ripristinati.")
             onProfileUpdate()
             
-        } catch (e: any) {
+        } catch (e: unknown) {
             console.error(e)
-            toast.error("❌ Ops, l'importazione è crashata: " + e.message)
+            toast.error("❌ Ops, l'importazione è crashata: " + getErrorMessage(e))
         } finally {
             setBackupLoading(false)
             e.target.value = ''
@@ -217,9 +240,9 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
             onProfileUpdate()
             toast.success('Reset completato con successo. Benvenuto nel tuo nuovo inizio!')
             
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Factory Reset Error:', error)
-            toast.error('Si è verificato un errore durante il ripristino: ' + error.message)
+            toast.error('Si è verificato un errore durante il ripristino: ' + getErrorMessage(error))
         } finally {
             setResetLoading(false)
         }

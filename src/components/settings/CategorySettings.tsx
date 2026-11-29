@@ -3,7 +3,7 @@ import { Plus, Edit2, Trash2, X, ChevronDown, ChevronRight, Lock, Layers, ArrowU
 import toast from 'react-hot-toast'
 import { supabase, type Category } from '../../lib/supabase'
 import { useAuth } from '../../context/AuthContext'
-import { cn } from '../../lib/utils'
+import { cn, getErrorMessage } from '../../lib/utils'
 
 import {
   DndContext,
@@ -191,7 +191,7 @@ export function CategorySettings() {
             if (!user) return
             const { data, error } = await supabase.from('categories').select('*').eq('user_id', user.id)
             if (error) throw error
-            const sortedData = (data || []).sort((a: any, b: any) => {
+            const sortedData = (data || []).sort((a: CategoryWithRank, b: CategoryWithRank) => {
                 if (a.rank !== null && b.rank !== null && a.rank !== undefined && b.rank !== undefined) {
                     return a.rank - b.rank;
                 }
@@ -258,7 +258,7 @@ export function CategorySettings() {
             if (!user) throw new Error('Utente non autenticato')
 
             const siblings = categories.filter(c => c.parent_id === (newCategoryParent || null) && c.type === newCategoryType);
-            const maxRank = siblings.length > 0 ? Math.max(...siblings.map((s: any) => s.rank || 0)) : 0;
+            const maxRank = siblings.length > 0 ? Math.max(...siblings.map((s) => s.rank || 0)) : 0;
 
             const { error } = await supabase
                 .from('categories')
@@ -274,8 +274,8 @@ export function CategorySettings() {
             if (error) throw error
             setNewCategoryName(''); setNewCategoryBudget(''); setNewCategoryParent('');
             loadCategories()
-        } catch (error: any) {
-            setCategoryError(error.message || 'Errore durante il salvataggio')
+        } catch (error: unknown) {
+            setCategoryError(getErrorMessage(error, 'Errore durante il salvataggio'))
         } finally {
             setCategoryLoading(false)
         }
@@ -309,8 +309,8 @@ export function CategorySettings() {
             const { error } = await supabase.from('categories').update(updateData).eq('id', editingCategory.id)
             if (error) throw error
             closeEditModal(); loadCategories()
-        } catch (error: any) {
-            setCategoryError(error.message || 'Errore durante l\'aggiornamento')
+        } catch (error: unknown) {
+            setCategoryError(getErrorMessage(error, 'Errore durante l\'aggiornamento'))
         } finally {
             setEditCategoryLoading(false)
         }
@@ -329,8 +329,8 @@ export function CategorySettings() {
             const { error } = await supabase.from('categories').delete().eq('id', categoryId)
             if (error) throw error
             loadCategories()
-        } catch (error: any) {
-            setCategoryError(error.message || 'Errore durante l\'eliminazione')
+        } catch (error: unknown) {
+            setCategoryError(getErrorMessage(error, 'Errore durante l\'eliminazione'))
         }
     }
 
@@ -372,7 +372,7 @@ export function CategorySettings() {
                 if (sortCategoriesBy === 'name') {
                     nodes.sort((a, b) => a.name.localeCompare(b.name))
                 } else {
-                    nodes.sort((a: any, b: any) => (a.rank ?? 0) - (b.rank ?? 0))
+                    nodes.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
                 }
                 nodes.forEach(node => {
                     if (node.children && node.children.length > 0) {
@@ -409,7 +409,7 @@ export function CategorySettings() {
 
         const siblings = categories
             .filter(c => c.parent_id === activeItem.parent_id && c.type === activeItem.type)
-            .sort((a: any, b: any) => (a.rank ?? 0) - (b.rank ?? 0));
+            .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
         
         const oldIndex = siblings.findIndex(x => x.id === activeItem.id);
         const newIndex = siblings.findIndex(x => x.id === overItem.id);

@@ -130,7 +130,7 @@ serve(async (req) => {
       try {
         const data = await fetchPrice(inv.ticker!);
         if (data && data.price !== undefined && inv.quantity) {
-          const newValue = data.price * inv.quantity;
+          const newValue = Math.round((data.price * inv.quantity + Number.EPSILON) * 100) / 100;
           await supabaseClient
             .from('investments')
             .update({ current_value: newValue })

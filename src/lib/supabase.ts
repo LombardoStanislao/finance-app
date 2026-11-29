@@ -49,6 +49,9 @@ export interface Transaction {
   type: 'income' | 'expense' | 'transfer' | 'initial'
   bucket_id: string | null
   investment_id: string | null
+  group_id?: string | null
+  asset_quantity?: number | null
+  is_from_bucket?: boolean
   created_at: string
   updated_at?: string
 }
@@ -88,15 +91,30 @@ export interface Investment {
   // NUOVI CAMPI per automazione
   ticker?: string | null
   quantity?: number | null
+  invested_amount?: number | null
   is_automated?: boolean
 }
 
 // NUOVA INTERFACCIA PROFILO (Per il Rate Limiting delle API)
 export interface Profile {
   id: string
+  theme_color?: string | null
+  is_pro_tax?: boolean
+  tax_profitability_coeff?: number | null
+  tax_inps_rate?: number | null
+  tax_flat_rate?: number | null
   last_api_call: string | null
   updated_at: string
 }
+
+export interface TaxProfile {
+  is_pro_tax: boolean
+  tax_profitability_coeff: number
+  tax_inps_rate: number
+  tax_flat_rate: number
+}
+
+export type RecurrenceRule = 'daily' | 'weekly' | 'monthly' | 'yearly'
 
 export interface RecurringTransaction {
   id: string
@@ -106,8 +124,37 @@ export interface RecurringTransaction {
   category_id: string | null
   bucket_id: string | null
   description: string | null
-  recurrence_rule: 'daily' | 'weekly' | 'monthly' | 'yearly'
+  recurrence_rule: RecurrenceRule
   next_date: string
+  end_date?: string | null
   is_active: boolean
   created_at: string
+}
+
+export interface TransactionInsertPayload {
+  amount: number
+  type: 'income' | 'expense' | 'transfer' | 'initial'
+  category_id?: string | null
+  bucket_id?: string | null
+  group_id?: string | null
+  description?: string | null
+  date: string
+  is_work_related?: boolean
+  is_recurring?: boolean
+  created_at?: string
+}
+
+export interface TransactionUpdatePayload {
+  id: string
+  amount: number
+  type: 'income' | 'expense' | 'transfer' | 'initial'
+  category_id?: string | null
+  bucket_id?: string | null
+  description?: string | null
+  date: string
+}
+
+export interface BucketUpdatePayload {
+  bucket_id: string
+  amount_change: number
 }

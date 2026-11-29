@@ -2,7 +2,7 @@ import { useState, useEffect, useContext } from 'react'
 import { ArrowLeft, Plus, Trash2, X, TrendingUp, PieChart, Landmark, Bitcoin, Box, ScrollText, Settings, RefreshCw, PenLine, Loader2, BookOpen, ArrowDown, ArrowUp, History, Info, Wallet, Calculator, ArrowRightLeft, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { supabase, fetchAllPaginated, type Investment, type Transaction } from '../lib/supabase'
-import { formatCurrency, formatDate, cn, calculateLiquidity, roundCurrency } from '../lib/utils'
+import { formatCurrency, formatDate, cn, calculateLiquidity, roundCurrency, roundQuantity, toCents, fromCents, getErrorMessage } from '../lib/utils'
 import { useAuth } from '../context/AuthContext'
 import { PrivacyContext } from '../context/PrivacyContext'
 
@@ -67,27 +67,21 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
         { type: 'Altro', label: 'Altro', icon: Box, color: 'text-gray-600', bg: 'bg-gray-50' },
     ] as const
 
-    // Arrotondamento valuta (2 decimali)
-    const round2 = (num: number) => Math.round((num + Number.EPSILON) * 100) / 100
-
-    // Arrotondamento Quote (6 decimali per supportare frazionati)
-    const roundQty = (num: number) => Math.round((num + Number.EPSILON) * 1000000) / 1000000
-
     // --- CALCOLI DERIVATI ---
     const moneyVal = parseFloat(formTotalSpent) || 0
     const feesVal = parseFloat(formFees) || 0
     const qtyVal = parseFloat(formQuantity) || 0
     const pmcVal = parseFloat(formPMC) || 0
 
-    const calculatedPMC = (qtyVal > 0 && moneyVal > 0) ? ((moneyVal - feesVal) / qtyVal) : 0
-    const calculatedTotalInvested = pmcVal * qtyVal
+    const calculatedPMC = (qtyVal > 0 && moneyVal > 0) ? roundCurrency((moneyVal - feesVal) / qtyVal) : 0
+    const calculatedTotalInvested = roundCurrency(pmcVal * qtyVal)
 
     const sellNetDetails = (() => {
         if (operationMode !== 'sell' || !selectedInvestment) return { realizedPL: 0, capitalRepaid: 0 }
         const currentPMC = (selectedInvestment.invested_amount || 0) / (selectedInvestment.quantity || 1)
-        const costBasis = round2(currentPMC * qtyVal)
-        const pureGrossProceeds = round2(moneyVal)
-        const realizedPL = round2(pureGrossProceeds - costBasis)
+        const costBasis = roundCurrency(currentPMC * qtyVal)
+        const pureGrossProceeds = roundCurrency(moneyVal)
+        const realizedPL = fromCents(toCents(pureGrossProceeds) - toCents(costBasis))
         return { realizedPL, capitalRepaid: costBasis }
     })()
 
@@ -173,7 +167,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
             toast.success(`Aggiornati ${count} asset.`)
             await loadInvestments()
             await checkCooldown()
-        } catch (error: any) { toast.error('Errore aggiornamento.') }
+        } catch (error: unknown) { console.error(error); toast.error(getErrorMessage(error, 'Errore aggiornamento.')) }
         finally { setIsUpdating(false) }
     }
 
@@ -213,15 +207,22 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
 
             const isAutomated = supportsAutomation && !isManual
 
-            const qty = roundQty(parseFloat(formQuantity) || 0)
-            const totalMoney = round2(parseFloat(formTotalSpent) || 0)
-            const fees = round2(Math.max(0, parseFloat(formFees) || 0))
+            const qty = roundQuantity(parseFloat(formQuantity) || 0)
+            const totalMoney = roundCurrency(parseFloat(formTotalSpent) || 0)
+            const fees = roundCurrency(Math.max(0, parseFloat(formFees) || 0))
 
             let finalTicker = isAutomated ? formTicker.toUpperCase().trim() : null
             let targetInvestmentId = selectedInvestment?.id || editingId
 
             if (editingId) {
-                const updateData: any = {
+                const updateData: {
+                    name: string
+                    type: Investment['type']
+                    ticker: string | null
+                    is_automated: boolean
+                    updated_at: string
+                    current_value?: number
+                } = {
                     name: formName,
                     type: formType,
                     ticker: finalTicker,
@@ -234,7 +235,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                         const { data: currentAsset } = await supabase.from('investments').select('quantity').eq('id', editingId).single()
                         if (currentAsset) {
                             const marketPrice = parseFloat(data.price)
-                            updateData.current_value = round2(marketPrice * (currentAsset.quantity || 0))
+                            updateData.current_value = roundCurrency(marketPrice * (currentAsset.quantity || 0))
                         }
                     }
                 }
@@ -242,7 +243,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
             }
             else if (operationMode === 'buy_new' || operationMode === 'buy_more' || operationMode === 'setup') {
 
-                const netInvestedAmount = round2(Math.max(0, totalMoney - fees))
+                const netInvestedAmount = fromCents(Math.max(0, toCents(totalMoney) - toCents(fees)))
 
                 if (operationMode !== 'setup') {
                     if (totalMoney > 0 && totalMoney > currentLiquidity) {
@@ -262,7 +263,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                     if (isAutomated && finalTicker) {
                         const { data } = await supabase.functions.invoke('update-prices', { body: { symbol: finalTicker } })
                         if (data?.price) {
-                            initialCurrentValue = round2(parseFloat(data.price) * qty)
+                            initialCurrentValue = roundCurrency(parseFloat(data.price) * qty)
                             if (!formName && data.name) setFormName(data.name)
                         }
                     }
@@ -285,13 +286,13 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                     const { data: currentAsset } = await supabase.from('investments').select('*').eq('id', targetInvestmentId).single()
                     if (!currentAsset) throw new Error('Asset non trovato')
 
-                    const newTotalQty = roundQty((currentAsset.quantity || 0) + qty)
-                    const newTotalInvested = round2((currentAsset.invested_amount || 0) + netInvestedAmount)
+                    const newTotalQty = roundQuantity((currentAsset.quantity || 0) + qty)
+                    const newTotalInvested = roundCurrency((currentAsset.invested_amount || 0) + netInvestedAmount)
 
                     let newCurrentVal = 0
                     if (currentAsset.quantity && currentAsset.quantity > 0) {
                         const pricePerShare = currentAsset.current_value / currentAsset.quantity
-                        newCurrentVal = round2(pricePerShare * newTotalQty)
+                        newCurrentVal = roundCurrency(pricePerShare * newTotalQty)
                     } else {
                         newCurrentVal = netInvestedAmount
                     }
@@ -340,13 +341,13 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
 
                 const { realizedPL, capitalRepaid } = sellNetDetails
 
-                const newQty = roundQty(selectedInvestment.quantity! - qty)
-                const newInvested = round2(selectedInvestment.invested_amount! - capitalRepaid)
+                const newQty = roundQuantity(selectedInvestment.quantity! - qty)
+                const newInvested = roundCurrency(selectedInvestment.invested_amount! - capitalRepaid)
 
                 let newCurrentVal = 0
                 if (selectedInvestment.quantity! > 0) {
                     const pricePerShare = selectedInvestment.current_value / selectedInvestment.quantity!
-                    newCurrentVal = round2(pricePerShare * newQty)
+                    newCurrentVal = roundCurrency(pricePerShare * newQty)
                 }
 
                 await supabase.from('investments').update({
@@ -403,8 +404,8 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
             if (selectedInvestment) loadHistory(selectedInvestment.id)
             resetForm()
 
-        } catch (error: any) {
-            toast.error(error.message || 'Errore salvataggio')
+        } catch (error: unknown) {
+            toast.error(getErrorMessage(error, 'Errore salvataggio'))
         } finally {
             setFormLoading(false)
         }
@@ -439,18 +440,18 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                 if (sib.type === 'transfer') {
                     totalInvestedToRevert += sib.amount
                 }
-                if ((sib as any).asset_quantity) {
-                    totalQtyToRevert += (sib as any).asset_quantity
+                if (sib.asset_quantity) {
+                    totalQtyToRevert += sib.asset_quantity
                 }
             }
 
-            const newQty = roundQty(currentQty - totalQtyToRevert)
-            const newInvested = round2(currentInvested + totalInvestedToRevert)
+            const newQty = roundQuantity(currentQty - totalQtyToRevert)
+            const newInvested = roundCurrency(currentInvested + totalInvestedToRevert)
 
             let newCurrentValue = 0
             if (currentQty > 0) {
                 const pricePerShare = selectedInvestment.current_value / currentQty
-                newCurrentValue = round2(pricePerShare * newQty)
+                newCurrentValue = roundCurrency(pricePerShare * newQty)
             } else if (newQty > 0) {
                 newCurrentValue = newInvested
             }
@@ -484,7 +485,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
             setIsDetailOpen(false)
             loadInvestments()
             fetchLiquidity()
-        } catch (error: any) { toast.error('Errore: ' + error.message) }
+        } catch (error: unknown) { toast.error('Errore: ' + getErrorMessage(error)) }
     }
 
     function openDetail(inv: InvestmentExtended) {
@@ -537,9 +538,9 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
     const activeInvestments = investments.filter(i => (i.quantity || 0) > 0)
     const closedInvestments = investments.filter(i => (i.quantity || 0) <= 0)
 
-    const totalAssets = activeInvestments.reduce((sum, item) => sum + (item.current_value || 0), 0)
-    const totalInvested = activeInvestments.reduce((sum, item) => sum + (item.invested_amount || 0), 0)
-    const totalPL = totalAssets - totalInvested
+    const totalAssets = roundCurrency(activeInvestments.reduce((sum, item) => sum + (item.current_value || 0), 0))
+    const totalInvested = roundCurrency(activeInvestments.reduce((sum, item) => sum + (item.invested_amount || 0), 0))
+    const totalPL = fromCents(toCents(totalAssets) - toCents(totalInvested))
     const totalPLPercent = totalInvested > 0 ? (totalPL / totalInvested) * 100 : 0
 
     return (
@@ -748,7 +749,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                                                     <div className="text-right">
                                                         {/* APPLICAZIONE PRIVACY */}
                                                         <p className={cn("text-sm font-bold", tx.amount > 0 ? "text-emerald-600" : "text-rose-600")}>{hide(tx.amount)}</p>
-                                                        {(tx as any).asset_quantity && <p className="text-[10px] text-gray-500 font-medium">{(tx as any).asset_quantity > 0 ? '+' : ''}{(tx as any).asset_quantity} quote</p>}
+                                                        {tx.asset_quantity && <p className="text-[10px] text-gray-500 font-medium">{tx.asset_quantity > 0 ? '+' : ''}{tx.asset_quantity} quote</p>}
                                                     </div>
                                                     <button onClick={() => handleDeleteTransaction(tx)} className="p-1.5 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded transition-colors"><Trash2 className="w-4 h-4" /></button>
                                                 </div>
@@ -802,7 +803,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                                     <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1.5">Tipologia</label>
                                     <div className="grid grid-cols-2 gap-2">
                                         {categoriesConfig.map((cat) => (
-                                            <button key={cat.type} type="button" onClick={() => { setFormType(cat.type as any); if (!['ETF', 'Azioni', 'Crypto'].includes(cat.type)) setIsManual(true) }} className={cn("py-2.5 px-2 rounded-xl text-xs font-bold transition-all border", formType === cat.type ? "bg-blue-50 border-blue-200 text-blue-700 shadow-sm" : "bg-white border-gray-100 text-gray-500 hover:bg-gray-50")}>{cat.label}</button>
+                                            <button key={cat.type} type="button" onClick={() => { setFormType(cat.type); if (!['ETF', 'Azioni', 'Crypto'].includes(cat.type)) setIsManual(true) }} className={cn("py-2.5 px-2 rounded-xl text-xs font-bold transition-all border", formType === cat.type ? "bg-blue-50 border-blue-200 text-blue-700 shadow-sm" : "bg-white border-gray-100 text-gray-500 hover:bg-gray-50")}>{cat.label}</button>
                                         ))}
                                     </div>
                                 </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { TrendingUp, TrendingDown, Wallet, PiggyBank, Trash2, Settings, ArrowRightLeft, BookOpen, Eye, EyeOff } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { supabase, fetchAllPaginated, type Transaction, type Category } from '../lib/supabase'
+import { deleteTransactionGroup } from '../lib/transactionServices'
 import { formatDate, cn, calculateLiquidity, roundCurrency } from '../lib/utils'
 import TransactionForm from './TransactionForm'
 import { ErrorBoundary } from '../ErrorBoundary'
@@ -109,7 +110,7 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
       // 3. Totali Patrimonio
       // I buckets (salvadanai) sono liquidità accantonata, NON patrimonio aggiuntivo.
       // Non vanno sommati al netWorth per evitare doppio conteggio.
-      const totalInvestments = investmentsList.reduce((sum, i) => sum + (i.current_value || 0), 0)
+      const totalInvestments = roundCurrency(investmentsList.reduce((sum, i) => sum + (i.current_value || 0), 0))
       setInvestmentsTotal(totalInvestments)
       setNetWorth(roundCurrency(totalLiquidity + totalInvestments))
 
@@ -132,8 +133,8 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
           else if (t.type === 'expense') mExpenses += Math.abs(val)
         }
       })
-      setMonthIncome(mIncome)
-      setMonthExpenses(mExpenses)
+      setMonthIncome(roundCurrency(mIncome))
+      setMonthExpenses(roundCurrency(mExpenses))
 
       // 5. Calcolo Budget
       const categoriesWithBudget = categoriesList.filter(c => c.budget_limit && c.budget_limit > 0)
@@ -180,204 +181,16 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
   // --- LOGICA DI ROLLBACK & PROTEZIONE ---
   async function handleDeleteTransaction(transaction: Transaction, e: React.MouseEvent) {
     e.stopPropagation()
-
-    // 1. BLOCCO SICUREZZA P.IVA
-    if (transaction.type === 'transfer' && transaction.bucket_id) {
-      const { data: bucketCheck } = await supabase
-        .from('buckets')
-        .select('name')
-        .eq('id', transaction.bucket_id)
-        .single()
-
-      if (bucketCheck && ['Aliquota INPS', 'Aliquota Imposta Sostitutiva'].includes(bucketCheck.name)) {
-        toast.error("Non puoi eliminare manualmente un singolo accantonamento fiscale.\n\nPer annullare questa operazione, devi eliminare la transazione di Entrata (Fattura) originale che l'ha generato.", { duration: 6000 })
-        return
-      }
-    }
-
-    if (!window.confirm('Eliminare questa transazione? L\'operazione annullerà anche eventuali movimenti collegati.')) return
+    if (!user) return
 
     try {
-      if (!user) return
-
-      // 2. GESTIONE INVESTIMENTO (Atomic Group Delete)
-      if (transaction.investment_id) {
-        const { data: investment } = await supabase
-          .from('investments')
-          .select('*')
-          .eq('id', transaction.investment_id)
-          .single()
-
-        if (investment) {
-          const txTime = new Date(transaction.created_at || transaction.date).getTime()
-          const timeStart = new Date(txTime - 2000).toISOString()
-          const timeEnd = new Date(txTime + 2000).toISOString()
-
-          const { data: siblings } = await supabase.from('transactions')
-            .select('*')
-            .eq('user_id', user.id)
-            .eq('investment_id', investment.id)
-            .gte('created_at', timeStart)
-            .lte('created_at', timeEnd)
-
-          if (siblings && siblings.length > 0) {
-            let totalQtyToRevert = 0
-            let totalInvestedToRevert = 0
-
-            for (const sib of siblings) {
-              if (sib.type === 'transfer') totalInvestedToRevert += sib.amount
-              if ((sib as any).asset_quantity) totalQtyToRevert += (sib as any).asset_quantity
-              await supabase.from('transactions').delete().eq('id', sib.id)
-            }
-
-            const currentQty = investment.quantity || 0
-            const currentInvested = investment.invested_amount || 0
-            const newQty = Math.max(0, currentQty - totalQtyToRevert)
-            const newInvested = Math.max(0, currentInvested + totalInvestedToRevert)
-
-            let newCurrentValue = 0
-            if (currentQty > 0) {
-              const pricePerShare = investment.current_value / currentQty
-              newCurrentValue = (Math.round((pricePerShare * newQty) * 100) / 100)
-            } else if (newQty > 0) {
-              newCurrentValue = newInvested
-            }
-
-            await supabase.from('investments').update({
-              quantity: newQty,
-              invested_amount: newInvested,
-              current_value: newCurrentValue
-            }).eq('id', investment.id)
-
-            fetchData()
-            return
-          }
-        }
+      const { deleted } = await deleteTransactionGroup(transaction, user.id)
+      if (deleted) {
+        fetchData()
       }
-
-      // 3. CASO ENTRATA (Distribuzioni automatiche & Tasse P.IVA)
-      if (transaction.type === 'income') {
-        const txTime = new Date(transaction.created_at || transaction.date).getTime()
-        const timeStart = new Date(txTime - 5000).toISOString()
-        const timeEnd = new Date(txTime + 5000).toISOString()
-
-        // A. Rollback Distribuzioni Automatiche (Risparmi)
-        const { data: children } = await supabase
-          .from('transactions')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('type', 'transfer')
-          .ilike('description', 'Distribuzione automatica%')
-          .gte('created_at', timeStart)
-          .lte('created_at', timeEnd)
-
-        if (children && children.length > 0) {
-          for (const child of children) {
-            if (child.bucket_id) {
-              const { data: bucket } = await supabase.from('buckets').select('current_balance').eq('id', child.bucket_id).single()
-              if (bucket) {
-                const newBalance = roundCurrency(Math.max(0, (bucket.current_balance || 0) - Math.abs(child.amount)))
-                await supabase.from('buckets').update({ current_balance: newBalance }).eq('id', child.bucket_id).eq('user_id', user.id)
-              }
-            }
-            await supabase.from('transactions').delete().eq('id', child.id).eq('user_id', user.id)
-          }
-        }
-
-        // B. Rollback Accantonamenti Tasse (P.IVA)
-        const { data: taxChildren } = await supabase
-          .from('transactions')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('type', 'transfer')
-          .ilike('description', 'Accantonamento % (Fattura)')
-          .gte('created_at', timeStart)
-          .lte('created_at', timeEnd)
-
-        if (taxChildren && taxChildren.length > 0) {
-          for (const child of taxChildren) {
-            if (child.bucket_id) {
-              const { data: bucket } = await supabase.from('buckets').select('current_balance').eq('id', child.bucket_id).single()
-              if (bucket) {
-                const newBalance = roundCurrency(Math.max(0, (bucket.current_balance || 0) - Math.abs(child.amount)))
-                await supabase.from('buckets').update({ current_balance: newBalance }).eq('id', child.bucket_id).eq('user_id', user.id)
-              }
-            }
-            await supabase.from('transactions').delete().eq('id', child.id).eq('user_id', user.id)
-          }
-        }
-      }
-
-      // 4. CASO USCITA/TRANSFER (Da e Verso BUCKET: Restituzione o Rimozione fondi)
-      else if ((transaction.type === 'expense' || transaction.type === 'transfer') && transaction.bucket_id) {
-
-        // A. Rollback Moti Fratelli (Giroconto)
-        if (transaction.type === 'transfer') {
-          const txTime = new Date(transaction.created_at || transaction.date).getTime()
-          const timeStart = new Date(txTime - 2000).toISOString()
-          const timeEnd = new Date(txTime + 2000).toISOString()
-
-          const { data: siblings } = await supabase
-            .from('transactions')
-            .select('*')
-            .eq('user_id', user.id)
-            .eq('type', 'transfer')
-            .gte('created_at', timeStart)
-            .lte('created_at', timeEnd)
-            .neq('id', transaction.id)
-
-          if (siblings && siblings.length > 0) {
-            for (const sib of siblings) {
-              if (sib.bucket_id) {
-                const { data: sibB } = await supabase.from('buckets').select('current_balance').eq('id', sib.bucket_id).eq('user_id', user.id).single()
-                if (sibB) {
-                  const nBalance = roundCurrency((sibB.current_balance || 0) + (sib.amount < 0 ? -Math.abs(sib.amount) : Math.abs(sib.amount)))
-                  await supabase.from('buckets').update({ current_balance: Math.max(0, nBalance) }).eq('id', sib.bucket_id).eq('user_id', user.id)
-                }
-              }
-              await supabase.from('transactions').delete().eq('id', sib.id).eq('user_id', user.id)
-            }
-          }
-        }
-
-        // B. Rollback Transazione Principale
-        const { data: bucket } = await supabase
-          .from('buckets')
-          .select('current_balance')
-          .eq('id', transaction.bucket_id)
-          .eq('user_id', user.id)
-          .single()
-
-        if (bucket) {
-          const amountAbs = Math.abs(transaction.amount)
-          let newBalance = bucket.current_balance || 0
-
-          if (transaction.type === 'expense') {
-            newBalance += amountAbs
-          } else if (transaction.type === 'transfer') {
-            if (transaction.amount < 0) {
-              newBalance -= amountAbs
-            } else {
-              newBalance += amountAbs
-            }
-          }
-
-          await supabase
-            .from('buckets')
-            .update({ current_balance: Math.max(0, roundCurrency(newBalance)) })
-            .eq('id', transaction.bucket_id)
-            .eq('user_id', user.id)
-        }
-      }
-
-      // Elimina transazione principale
-      const { error: mainError } = await supabase.from('transactions').delete().eq('id', transaction.id).eq('user_id', user.id)
-      if (mainError) throw mainError
-
-      fetchData()
     } catch (error: any) {
       console.error('Error deleting transaction:', error)
-      toast.error('Errore durante l\'eliminazione')
+      toast.error(error?.message || "Errore durante l'eliminazione")
     }
   }
 

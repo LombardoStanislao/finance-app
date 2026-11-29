@@ -1,10 +1,19 @@
 import { useState, useEffect } from 'react'
 import { X, TrendingUp, TrendingDown, ArrowRightLeft, Calendar, AlignLeft, PieChart, PiggyBank, Briefcase, AlertTriangle } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { supabase, type Bucket, type Transaction } from '../lib/supabase'
+import {
+    supabase,
+    type Bucket,
+    type Transaction,
+    type TaxProfile,
+    type RecurrenceRule,
+    type TransactionInsertPayload,
+    type TransactionUpdatePayload,
+    type BucketUpdatePayload,
+} from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
 import { useCategoryTree } from '../hooks/useCategoryTree'
-import { cn, formatCurrency, safeEvaluate } from '../lib/utils'
+import { cn, formatCurrency, safeEvaluate, roundCurrency, toCents, fromCents, getErrorMessage } from '../lib/utils'
 
 interface TransactionFormProps {
     isOpen: boolean
@@ -18,14 +27,6 @@ interface TransactionFormProps {
 
 interface BucketWithTarget extends Bucket {
     target_amount?: number
-}
-
-// Interfaccia per il profilo fiscale
-interface TaxProfile {
-    is_pro_tax: boolean
-    tax_profitability_coeff: number
-    tax_inps_rate: number
-    tax_flat_rate: number
 }
 
 export default function TransactionForm({ isOpen, onClose, onSuccess, primaryColor = 'blue', editingTransaction }: TransactionFormProps) {
@@ -111,18 +112,26 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
 
     async function checkLinkedTransactions(tx: Transaction) {
         try {
-            const txTime = new Date(tx.created_at).getTime()
-            const timeStart = new Date(txTime - 2000).toISOString() // 2 secondi tolleranza
-            const timeEnd = new Date(txTime + 2000).toISOString()
-
-            const { count } = await supabase
+            let query = supabase
                 .from('transactions')
                 .select('*', { count: 'exact', head: true })
                 .eq('user_id', tx.user_id)
                 .neq('id', tx.id)
-                .gte('created_at', timeStart)
-                .lte('created_at', timeEnd)
-                .eq('type', 'transfer')
+
+            if (tx.group_id) {
+                query = query.eq('group_id', tx.group_id)
+            } else {
+                const txTime = new Date(tx.created_at).getTime()
+                const timeStart = new Date(txTime - 2000).toISOString()
+                const timeEnd = new Date(txTime + 2000).toISOString()
+                query = query
+                    .gte('created_at', timeStart)
+                    .lte('created_at', timeEnd)
+                    .eq('type', 'transfer')
+            }
+
+            const { count, error } = await query
+            if (error) throw error
 
             setHasLinkedChildren((count || 0) > 0)
 
@@ -194,14 +203,14 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
         setAmount(prev => prev + key)
     }
 
-    // Helper per calcoli fiscali
+    // Helper per calcoli fiscali (arrotondamenti centralizzati e sottrazione in centesimi)
     const taxCalculations = (() => {
         if (!taxProfile || !amount || type !== 'income' || !isInvoice) return null
-        const gross = evaluatedNumber
-        const taxable = Math.round((gross * (taxProfile.tax_profitability_coeff / 100)) * 100) / 100
-        const inps = Math.round((taxable * (taxProfile.tax_inps_rate / 100)) * 100) / 100
-        const tax = Math.round((taxable * (taxProfile.tax_flat_rate / 100)) * 100) / 100
-        const net = Math.round((gross - inps - tax) * 100) / 100
+        const gross = roundCurrency(evaluatedNumber)
+        const taxable = roundCurrency(gross * (taxProfile.tax_profitability_coeff / 100))
+        const inps = roundCurrency(taxable * (taxProfile.tax_inps_rate / 100))
+        const tax = roundCurrency(taxable * (taxProfile.tax_flat_rate / 100))
+        const net = fromCents(toCents(gross) - toCents(inps) - toCents(tax))
         return { gross, taxable, inps, tax, net }
     })()
 
@@ -213,25 +222,26 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
         return data.id
     }
 
-    function getAutoSplitOperations(totalAmount: number, transactionDate: string) {
+    function getAutoSplitOperations(totalAmount: number, transactionDate: string, groupId: string) {
         const taxBucketNames = ['Aliquota INPS', 'Aliquota Imposta Sostitutiva']
         const activeBuckets = buckets.filter(b => b.distribution_percentage > 0 && !taxBucketNames.includes(b.name) && (!b.target_amount || b.target_amount === 0 || (b.current_balance || 0) < b.target_amount))
 
-        const inserts: any[] = []
-        const bUpdates: any[] = []
+        const inserts: TransactionInsertPayload[] = []
+        const bUpdates: BucketUpdatePayload[] = []
 
         if (activeBuckets.length === 0) return { inserts, bUpdates }
 
-        let remainingToDistribute = totalAmount
+        let remainingCents = toCents(totalAmount)
 
         for (const bucket of activeBuckets) {
-            if (remainingToDistribute <= 0) break
-            let share = totalAmount * (bucket.distribution_percentage / 100)
+            if (remainingCents <= 0) break
+            let share = roundCurrency(totalAmount * (bucket.distribution_percentage / 100))
             if (bucket.target_amount && bucket.target_amount > 0) {
-                const spaceLeft = bucket.target_amount - (bucket.current_balance || 0)
+                const spaceLeft = fromCents(toCents(bucket.target_amount) - toCents(bucket.current_balance || 0))
                 if (share > spaceLeft) share = Math.max(0, spaceLeft)
             }
-            share = Math.round((share + Number.EPSILON) * 100) / 100
+            const shareCents = Math.min(toCents(share), remainingCents)
+            share = fromCents(shareCents)
 
             if (share > 0) {
                 bUpdates.push({ bucket_id: bucket.id, amount_change: share })
@@ -240,9 +250,10 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
                     type: 'transfer',
                     description: `Distribuzione automatica a ${bucket.name}`,
                     date: transactionDate,
-                    bucket_id: bucket.id
+                    bucket_id: bucket.id,
+                    group_id: groupId
                 })
-                remainingToDistribute -= share
+                remainingCents -= shareCents
             }
         }
         return { inserts, bUpdates }
@@ -266,9 +277,10 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
 
             let finalAmount = type === 'expense' ? -Math.abs(amountVal) : Math.abs(amountVal)
 
-            let p_transactions_insert: any[] = []
-            let p_transactions_update: any[] = []
-            let p_bucket_updates: any[] = []
+            let p_transactions_insert: TransactionInsertPayload[] = []
+            let p_transactions_update: TransactionUpdatePayload[] = []
+            let p_bucket_updates: BucketUpdatePayload[] = []
+            const groupId = crypto.randomUUID()
 
             if (type === 'transfer') {
                 if (!transferSource || !transferDestination) throw new Error('Seleziona origine e destinazione')
@@ -280,7 +292,8 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
                         type: 'transfer',
                         description: `Trasferimento a ${buckets.find(b => b.id === transferDestination)?.name}`,
                         date: new Date(date).toISOString(),
-                        bucket_id: transferDestination
+                        bucket_id: transferDestination,
+                        group_id: groupId
                     })
                 } else {
                     const sourceBucket = buckets.find(b => b.id === transferSource)
@@ -294,15 +307,16 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
                             type: 'transfer',
                             description: `Prelievo da ${buckets.find(b => b.id === transferSource)?.name}`,
                             date: new Date(date).toISOString(),
-                            bucket_id: transferSource
+                            bucket_id: transferSource,
+                            group_id: groupId
                         })
                     } else {
                         p_bucket_updates.push({ bucket_id: transferDestination, amount_change: amountVal })
                         
                         const txDate = new Date(date).toISOString()
                         p_transactions_insert.push(
-                            { amount: Math.abs(amountVal), type: 'transfer', description: `Giroconto verso ${buckets.find(b => b.id === transferDestination)?.name}`, date: txDate, bucket_id: transferSource },
-                            { amount: -Math.abs(amountVal), type: 'transfer', description: `Giroconto da ${buckets.find(b => b.id === transferSource)?.name}`, date: txDate, bucket_id: transferDestination }
+                            { amount: Math.abs(amountVal), type: 'transfer', description: `Giroconto verso ${buckets.find(b => b.id === transferDestination)?.name}`, date: txDate, bucket_id: transferSource, group_id: groupId },
+                            { amount: -Math.abs(amountVal), type: 'transfer', description: `Giroconto da ${buckets.find(b => b.id === transferSource)?.name}`, date: txDate, bucket_id: transferDestination, group_id: groupId }
                         )
                     }
                 }
@@ -336,7 +350,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
 
                     if (isFutureRecurring) {
                         // Pianificazione Futura Pura
-                        await supabase.from('recurring_transactions').insert({
+                        const { error: recErr } = await supabase.from('recurring_transactions').insert({
                             user_id: user.id,
                             amount: amountVal,
                             type: type,
@@ -347,6 +361,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
                             next_date: date,
                             end_date: endDate || null
                         })
+                        if (recErr) throw recErr
                         onSuccess()
                         onClose()
                         return // Early return for future recurring logic
@@ -365,6 +380,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
                             description,
                             type,
                             bucket_id: bucketId || null,
+                            group_id: groupId,
                             is_work_related: false,
                             is_recurring: isRecurring
                         })
@@ -379,7 +395,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
 
                             const advancedNextDateStr = `${nextDateObj.getFullYear()}-${String(nextDateObj.getMonth() + 1).padStart(2, '0')}-${String(nextDateObj.getDate()).padStart(2, '0')}`
 
-                            await supabase.from('recurring_transactions').insert({
+                            const { error: recErr } = await supabase.from('recurring_transactions').insert({
                                 user_id: user.id,
                                 amount: amountVal,
                                 type: type,
@@ -390,6 +406,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
                                 next_date: advancedNextDateStr,
                                 end_date: endDate || null
                             })
+                            if (recErr) throw recErr
                         }
 
                         let distributableAmount = amountVal
@@ -402,14 +419,14 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
                             p_bucket_updates.push({ bucket_id: taxBucketId, amount_change: taxCalculations.tax })
 
                             p_transactions_insert.push(
-                                { amount: -Math.abs(taxCalculations.inps), type: 'transfer', description: `Accantonamento INPS (Fattura)`, date: new Date(date).toISOString(), bucket_id: inpsBucketId },
-                                { amount: -Math.abs(taxCalculations.tax), type: 'transfer', description: `Accantonamento Tasse (Fattura)`, date: new Date(date).toISOString(), bucket_id: taxBucketId }
+                                { amount: -Math.abs(taxCalculations.inps), type: 'transfer', description: `Accantonamento INPS (Fattura)`, date: new Date(date).toISOString(), bucket_id: inpsBucketId, group_id: groupId },
+                                { amount: -Math.abs(taxCalculations.tax), type: 'transfer', description: `Accantonamento Tasse (Fattura)`, date: new Date(date).toISOString(), bucket_id: taxBucketId, group_id: groupId }
                             )
                             distributableAmount = taxCalculations.net
                         }
 
                         if (type === 'income' && applyAutoSplit) {
-                            const { inserts, bUpdates } = getAutoSplitOperations(distributableAmount, new Date(date).toISOString())
+                            const { inserts, bUpdates } = getAutoSplitOperations(distributableAmount, new Date(date).toISOString(), groupId)
                             p_transactions_insert.push(...inserts)
                             p_bucket_updates.push(...bUpdates)
                         }
@@ -429,7 +446,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
 
             onSuccess()
             onClose()
-        } catch (error: any) { toast.error(error.message) } finally { setLoading(false) }
+        } catch (error: unknown) { toast.error(getErrorMessage(error)) } finally { setLoading(false) }
     }
 
     if (!isOpen) return null
@@ -597,7 +614,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
 
                                     {isRecurring && (
                                         <div className="animate-in fade-in slide-in-from-top-2 space-y-3">
-                                            <select value={recurrenceRule} onChange={(e) => setRecurrenceRule(e.target.value as any)} className="w-full px-4 py-3 bg-white text-gray-900 font-medium rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-purple-500">
+                                            <select value={recurrenceRule} onChange={(e) => setRecurrenceRule(e.target.value as RecurrenceRule)} className="w-full px-4 py-3 bg-white text-gray-900 font-medium rounded-xl border border-gray-200 outline-none focus:ring-2 focus:ring-purple-500">
                                                 <option value="daily">Ogni Giorno</option>
                                                 <option value="weekly">Ogni Settimana</option>
                                                 <option value="monthly">Ogni Mese</option>

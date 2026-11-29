@@ -34,7 +34,7 @@ BEGIN
   FOR b IN SELECT * FROM jsonb_array_elements(p_bucket_updates)
   LOOP
     UPDATE buckets
-    SET current_balance = current_balance + (b->>'amount_change')::NUMERIC
+    SET current_balance = GREATEST(0, current_balance + (b->>'amount_change')::NUMERIC)
     WHERE id = (b->>'bucket_id')::UUID AND user_id = v_user_id;
   END LOOP;
 
@@ -67,6 +67,7 @@ BEGIN
       type, 
       category_id, 
       bucket_id, 
+      group_id,
       description, 
       date, 
       is_work_related, 
@@ -78,6 +79,7 @@ BEGIN
       t->>'type',
       NULLIF(t->>'category_id', '')::UUID,
       NULLIF(t->>'bucket_id', '')::UUID,
+      NULLIF(t->>'group_id', '')::UUID,
       t->>'description',
       (t->>'date')::TIMESTAMP WITH TIME ZONE,
       COALESCE((t->>'is_work_related')::BOOLEAN, false),

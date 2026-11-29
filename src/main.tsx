@@ -4,16 +4,19 @@ import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './context/AuthContext'
 import { PrivacyProvider } from './context/PrivacyContext'
+import { ThemeProvider } from './context/ThemeContext'
 import { ErrorBoundary } from './ErrorBoundary'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <AuthProvider>
-        <PrivacyProvider>
-          <App />
-        </PrivacyProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <PrivacyProvider>
+            <App />
+          </PrivacyProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   </StrictMode>,
 )

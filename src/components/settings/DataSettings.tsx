@@ -250,19 +250,19 @@ export function DataSettings({ onProfileUpdate }: DataSettingsProps) {
 
     return (
         <div className="space-y-6 animate-in slide-in-from-left-2 duration-300">
-            <div className="bg-gray-100/50 rounded-2xl shadow-inner border border-gray-200 overflow-hidden mb-6">
-                <div className="px-5 py-4 border-b border-gray-200 flex items-center gap-2">
-                    <DatabaseBackup className="w-5 h-5 text-gray-500" />
-                    <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Archivio Dati & Backup</h2>
+            <div className="bg-gray-100/50 dark:bg-slate-800 rounded-2xl shadow-inner dark:shadow-none border border-gray-200 dark:border-slate-700/80 overflow-hidden mb-6">
+                <div className="px-5 py-4 border-b border-gray-200 dark:border-slate-700 flex items-center gap-2">
+                    <DatabaseBackup className="w-5 h-5 text-gray-500 dark:text-slate-400" />
+                    <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 uppercase tracking-wide">Archivio Dati & Backup</h2>
                 </div>
                 <div className="p-5 space-y-4">
-                    <p className="text-xs text-gray-600 mb-4 px-1">Esporta il tuo intero profilo con tutta la rete di Categorie, Transazioni, Salvadanai e Investimenti in un file JSON.</p>
+                    <p className="text-xs text-gray-600 dark:text-slate-400 mb-4 px-1">Esporta il tuo intero profilo con tutta la rete di Categorie, Transazioni, Salvadanai e Investimenti in un file JSON.</p>
                     
                     <div className="grid grid-cols-2 gap-3">
                         <button 
                             onClick={handleExportJSON}
                             disabled={backupLoading}
-                            className="py-3 px-4 flex items-center justify-center gap-2 bg-white hover:bg-blue-50 border-2 border-transparent hover:border-blue-100 text-blue-600 font-bold rounded-xl active:scale-95 transition-all shadow-sm disabled:opacity-50"
+                            className="py-3 px-4 flex items-center justify-center gap-2 bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-700 border-2 border-transparent dark:border-slate-700 hover:border-blue-100 text-blue-600 dark:text-blue-400 font-bold rounded-xl active:scale-95 transition-all shadow-sm disabled:opacity-50"
                         >
                             <Download className="w-4 h-4" /> Esporta JSON
                         </button>

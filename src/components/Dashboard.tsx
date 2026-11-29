@@ -5,6 +5,7 @@ import { supabase, fetchAllPaginated, type Transaction, type Category } from '..
 import { deleteTransactionGroup } from '../lib/transactionServices'
 import { formatDate, cn, calculateLiquidity, roundCurrency } from '../lib/utils'
 import TransactionForm from './TransactionForm'
+import ThemeToggle from './ThemeToggle'
 import { ErrorBoundary } from '../ErrorBoundary'
 import { usePrivacy } from '../context/PrivacyContext'
 import { useAuth } from '../context/AuthContext'
@@ -203,40 +204,41 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
   const animatedExpenses = useCountUp(monthExpenses, 1000)
 
   if (loading) return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      <div className="bg-white px-4 py-4 border-b border-gray-100 flex items-center justify-between">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900 pb-24">
+      <div className="bg-white dark:bg-slate-900 px-4 py-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
         <div className="space-y-1">
-          <div className="w-20 h-3 bg-gray-100 rounded-full animate-pulse" />
-          <div className="w-32 h-6 bg-gray-200 rounded-full animate-pulse" />
+          <div className="w-20 h-3 bg-gray-100 dark:bg-slate-800 rounded-full animate-pulse" />
+          <div className="w-32 h-6 bg-gray-200 dark:bg-slate-700 rounded-full animate-pulse" />
         </div>
-        <div className="w-10 h-10 bg-gray-100 rounded-full animate-pulse" />
+        <div className="w-10 h-10 bg-gray-100 dark:bg-slate-800 rounded-full animate-pulse" />
       </div>
       <div className="max-w-md mx-auto p-4 space-y-6">
-        <div className="w-full h-48 bg-gray-100 rounded-3xl animate-pulse" />
+        <div className="w-full h-48 bg-gray-100 dark:bg-slate-800 rounded-3xl animate-pulse" />
         <div className="grid grid-cols-2 gap-4">
-          <div className="h-24 bg-gray-100 rounded-2xl animate-pulse" />
-          <div className="h-24 bg-gray-100 rounded-2xl animate-pulse" />
+          <div className="h-24 bg-gray-100 dark:bg-slate-800 rounded-2xl animate-pulse" />
+          <div className="h-24 bg-gray-100 dark:bg-slate-800 rounded-2xl animate-pulse" />
         </div>
         <div className="space-y-3">
-          {[1, 2, 3].map(i => <div key={i} className="h-20 bg-white rounded-2xl border border-gray-100 animate-pulse" />)}
+          {[1, 2, 3].map(i => <div key={i} className="h-20 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 animate-pulse" />)}
         </div>
       </div>
     </div>
   )
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      <div className="bg-white sticky top-0 z-20 border-b border-gray-100 px-4 py-4 flex items-center justify-between shadow-sm pt-safe">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900 pb-24 transition-colors duration-200">
+      <div className="bg-white dark:bg-slate-900/95 sticky top-0 z-20 border-b border-gray-100 dark:border-slate-800 px-4 py-4 flex items-center justify-between shadow-sm pt-safe backdrop-blur-md">
         <div>
-          <p className="text-xs text-gray-400 font-medium mb-0.5">Bentornato,</p>
-          <h1 className="text-xl font-bold text-gray-900 leading-none">{displayName}</h1>
+          <p className="text-xs text-gray-400 dark:text-slate-400 font-medium mb-0.5">Bentornato,</p>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100 leading-none">{displayName}</h1>
         </div>
         <div className="flex gap-2">
-          <button onClick={togglePrivacy} className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full text-gray-600 border border-gray-100 transition-transform active:scale-95">
+          <ThemeToggle />
+          <button onClick={togglePrivacy} className="p-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full text-gray-600 dark:text-slate-300 border border-gray-100 dark:border-slate-700 transition-transform active:scale-95">
             {isPrivacyEnabled ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
           </button>
-          <button onClick={onOpenGuide} className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full text-blue-600 border border-gray-100 transition-transform active:scale-95"><BookOpen className="w-5 h-5" /></button>
-          <button onClick={onOpenSettings} className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full text-gray-600 border border-gray-100 transition-transform active:scale-95"><Settings className="w-5 h-5" /></button>
+          <button onClick={onOpenGuide} className="p-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full text-blue-600 dark:text-blue-400 border border-gray-100 dark:border-slate-700 transition-transform active:scale-95"><BookOpen className="w-5 h-5" /></button>
+          <button onClick={onOpenSettings} className="p-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full text-gray-600 dark:text-slate-300 border border-gray-100 dark:border-slate-700 transition-transform active:scale-95"><Settings className="w-5 h-5" /></button>
         </div>
       </div>
 
@@ -272,27 +274,27 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-            <div className="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center mb-3">
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-700/80">
+            <div className="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-950/60 flex items-center justify-center mb-3">
+              <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <p className="text-xs text-gray-500 font-medium uppercase mb-0.5">Entrate Mese</p>
-            <p className="text-lg font-black text-gray-900">{hide(animatedIncome)}</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400 font-medium uppercase mb-0.5">Entrate Mese</p>
+            <p className="text-lg font-black text-gray-900 dark:text-slate-100">{hide(animatedIncome)}</p>
           </div>
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-            <div className="w-8 h-8 rounded-full bg-rose-50 flex items-center justify-center mb-3">
-              <TrendingDown className="w-4 h-4 text-rose-600" />
+          <div className="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-700/80">
+            <div className="w-8 h-8 rounded-full bg-rose-50 dark:bg-rose-950/60 flex items-center justify-center mb-3">
+              <TrendingDown className="w-4 h-4 text-rose-600 dark:text-rose-400" />
             </div>
-            <p className="text-xs text-gray-500 font-medium uppercase mb-0.5">Uscite Mese</p>
-            <p className="text-lg font-black text-gray-900">{hide(animatedExpenses)}</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400 font-medium uppercase mb-0.5">Uscite Mese</p>
+            <p className="text-lg font-black text-gray-900 dark:text-slate-100">{hide(animatedExpenses)}</p>
           </div>
         </div>
 
         {budgetProgress.length > 0 && (
           <div>
             <div className="flex items-center justify-between mb-4 px-1">
-              <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Stato Budget</h2>
-              <button onClick={onOpenSettings} className="text-xs font-bold text-blue-600">Gestisci</button>
+              <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 uppercase tracking-wide">Stato Budget</h2>
+              <button onClick={onOpenSettings} className="text-xs font-bold text-blue-600 dark:text-blue-400">Gestisci</button>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-4 -mx-4 px-4 hide-scrollbar snap-x">
               {budgetProgress.map((budget) => {
@@ -301,19 +303,19 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
                 const barColor = isOver ? 'bg-rose-500' : isWarning ? 'bg-amber-500' : 'bg-blue-500'
 
                 return (
-                  <div key={budget.category.id} className="min-w-[200px] bg-white rounded-2xl p-4 shadow-sm border border-gray-100 flex flex-col snap-start">
+                  <div key={budget.category.id} className="min-w-[200px] bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-slate-700/80 flex flex-col snap-start">
                     <div className="flex justify-between items-start mb-3">
-                      <p className="font-bold text-gray-900 text-sm truncate pr-2">{budget.category.name}</p>
-                      <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", isOver ? "bg-rose-100 text-rose-600" : "bg-gray-100 text-gray-500")}>
+                      <p className="font-bold text-gray-900 dark:text-slate-100 text-sm truncate pr-2">{budget.category.name}</p>
+                      <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded", isOver ? "bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-400" : "bg-gray-100 text-gray-500 dark:bg-slate-700 dark:text-slate-300")}>
                         {Math.round(budget.percentage)}%
                       </span>
                     </div>
-                    <div className="w-full bg-gray-100 rounded-full h-2 mb-3 overflow-hidden">
+                    <div className="w-full bg-gray-100 dark:bg-slate-700 rounded-full h-2 mb-3 overflow-hidden">
                       <div className={cn("h-full rounded-full transition-all duration-1000", barColor)} style={{ width: `${Math.min(budget.percentage, 100)}%` }} />
                     </div>
                     <div className="flex justify-between items-end mt-auto">
-                      <span className={cn("font-bold text-sm", isOver ? "text-rose-600" : "text-gray-900")}>{hide(budget.spent)}</span>
-                      <span className="text-[10px] text-gray-400 font-bold uppercase">/ {hide(Number(budget.category.budget_limit))}</span>
+                      <span className={cn("font-bold text-sm", isOver ? "text-rose-600 dark:text-rose-400" : "text-gray-900 dark:text-slate-100")}>{hide(budget.spent)}</span>
+                      <span className="text-[10px] text-gray-400 dark:text-slate-400 font-bold uppercase">/ {hide(Number(budget.category.budget_limit))}</span>
                     </div>
                   </div>
                 )
@@ -323,43 +325,43 @@ export default function Dashboard({ primaryColor, profileUpdated, onOpenSettings
         )}
 
         <div>
-          <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide mb-3 px-1">Attività Recente</h2>
+          <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 uppercase tracking-wide mb-3 px-1">Attività Recente</h2>
           <div className="space-y-3">
             {recentTransactions.length === 0 ? (
-              <div className="text-center py-8 text-gray-400 text-sm bg-white rounded-2xl border border-dashed border-gray-100">
+              <div className="text-center py-8 text-gray-400 dark:text-slate-500 text-sm bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-gray-100 dark:border-slate-700">
                 Nessuna attività recente
               </div>
             ) : (
               recentTransactions.map((t) => (
-                <div key={t.id} onClick={() => { setEditingTransaction(t); setIsTransactionFormOpen(true) }} className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-start justify-between active:scale-[0.99] transition-transform cursor-pointer">
+                <div key={t.id} onClick={() => { setEditingTransaction(t); setIsTransactionFormOpen(true) }} className="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/80 flex items-start justify-between active:scale-[0.99] transition-transform cursor-pointer">
                   <div className="flex items-start gap-4 flex-1 min-w-0">
-                    <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-1", t.type === 'income' ? "bg-emerald-50 text-emerald-600" : t.type === 'transfer' ? "bg-blue-50 text-blue-600" : "bg-rose-50 text-rose-600")}>
+                    <div className={cn("w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-1", t.type === 'income' ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400" : t.type === 'transfer' ? "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400" : "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400")}>
                       {t.type === 'income' ? <TrendingUp className="w-5 h-5" /> : t.type === 'transfer' ? <ArrowRightLeft className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
                     </div>
                     <div className="flex-1 min-w-0 pr-2">
                       <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <h3 className="font-bold text-gray-900 leading-tight break-words">{t.description || (t.type === 'transfer' ? 'Trasferimento' : getCategoryName(t.category_id || ''))}</h3>
+                        <h3 className="font-bold text-gray-900 dark:text-slate-100 leading-tight break-words">{t.description || (t.type === 'transfer' ? 'Trasferimento' : getCategoryName(t.category_id || ''))}</h3>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-400 font-medium">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-400 dark:text-slate-400 font-medium">
                         <span>{formatDate(t.date)}</span>
                         {t.category_id && t.type !== 'transfer' && (
                           <>
-                            <span className="text-gray-300">•</span>
-                            <span className="truncate max-w-[150px] text-gray-500">{getCategoryName(t.category_id)}</span>
+                            <span className="text-gray-300 dark:text-slate-600">•</span>
+                            <span className="truncate max-w-[150px] text-gray-500 dark:text-slate-400">{getCategoryName(t.category_id)}</span>
                           </>
                         )}
                         {t.investment_id && (
-                          <span className="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded text-[10px] font-bold">INV</span>
+                          <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded text-[10px] font-bold">INV</span>
                         )}
                       </div>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2 shrink-0 ml-2">
-                    <span className={cn("font-bold text-base whitespace-nowrap", t.type === 'income' ? "text-emerald-600" : t.type === 'transfer' ? "text-gray-600" : "text-rose-600")}>
+                    <span className={cn("font-bold text-base whitespace-nowrap", t.type === 'income' ? "text-emerald-600 dark:text-emerald-400" : t.type === 'transfer' ? "text-gray-600 dark:text-slate-300" : "text-rose-600 dark:text-rose-400")}>
                       {t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''} {hide(Math.abs(t.amount))}
                     </span>
-                    <button onClick={(e) => handleDeleteTransaction(t, e)} className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"><Trash2 className="w-4 h-4" /></button>
+                    <button onClick={(e) => handleDeleteTransaction(t, e)} className="p-2 text-gray-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </div>
               ))

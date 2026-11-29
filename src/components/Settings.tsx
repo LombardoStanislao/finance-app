@@ -19,28 +19,28 @@ export default function Settings({ onBack, onProfileUpdate, primaryColor, onColo
   const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'categories' | 'data'>('profile')
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900 pb-24 transition-colors duration-200">
       {/* HEADER STICKY */}
-      <div className="bg-white sticky top-0 z-20 border-b border-gray-100 shadow-sm pt-safe">
+      <div className="bg-white dark:bg-slate-900/95 sticky top-0 z-20 border-b border-gray-100 dark:border-slate-800 shadow-sm pt-safe backdrop-blur-md">
         <div className="max-w-md mx-auto px-4 py-4 flex items-center gap-3">
-          <button onClick={onBack} className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors">
-            <ArrowLeft className="w-6 h-6 text-gray-700" />
+          <button onClick={onBack} className="p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+            <ArrowLeft className="w-6 h-6 text-gray-700 dark:text-slate-200" />
           </button>
-          <h1 className="text-xl font-bold text-gray-900">Impostazioni</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100">Impostazioni</h1>
         </div>
       </div>
 
       <div className="max-w-md mx-auto px-4 py-6 space-y-6">
         
         {/* TABS MENU */}
-        <div className="bg-gray-200/50 p-1.5 rounded-2xl flex gap-1 relative overflow-x-auto hide-scrollbar">
+        <div className="bg-gray-200/50 dark:bg-slate-800 p-1.5 rounded-2xl flex gap-1 relative overflow-x-auto hide-scrollbar">
             {(['profile', 'security', 'categories', 'data'] as const).map((t) => (
                 <button
                     key={t}
                     onClick={() => setActiveTab(t)}
                     className={cn(
                         "flex-1 py-2 px-3 text-[11px] font-bold rounded-xl transition-all duration-300 text-center tracking-wide whitespace-nowrap",
-                        activeTab === t ? "bg-white text-gray-900 shadow-sm transform scale-100" : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50 transform scale-95"
+                        activeTab === t ? "bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 shadow-sm transform scale-100" : "text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 hover:bg-gray-200/50 dark:hover:bg-slate-700/50 transform scale-95"
                     )}
                 >
                     {t === 'profile' && 'Profilo'}
@@ -67,10 +67,10 @@ export default function Settings({ onBack, onProfileUpdate, primaryColor, onColo
         {activeTab === 'data' && <DataSettings onProfileUpdate={onProfileUpdate} />}
 
         {/* ACTION BUTTONS BOTTOM */}
-        <div className="space-y-3 pt-6 border-t border-gray-100 mt-6">
+        <div className="space-y-3 pt-6 border-t border-gray-100 dark:border-slate-800 mt-6">
             <button 
                 onClick={async () => { if (window.confirm('Uscire?')) await supabase.auth.signOut() }} 
-                className="w-full py-4 text-gray-500 font-bold text-sm bg-white rounded-2xl border border-gray-100 hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                className="w-full py-4 text-gray-500 dark:text-slate-300 font-bold text-sm bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-2"
             >
               <LogOut className="w-4 h-4" /> Esci dall'account
             </button>

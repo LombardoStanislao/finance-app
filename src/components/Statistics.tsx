@@ -4,6 +4,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, LineChart, Line, XAxis, YAxis
 import { supabase, fetchAllPaginated, type Category, type Transaction } from '../lib/supabase'
 import { formatCurrency, cn, formatDate, calculateLiquidity } from '../lib/utils'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 
 
 interface StatisticsProps {
@@ -57,14 +58,14 @@ const INVESTMENT_COLORS: Record<string, string> = {
 const CustomTooltip = ({ active, payload, label, formatter }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-gray-100/50 text-xs ring-1 ring-black/5">
-        <p className="font-bold text-gray-500 mb-2 uppercase tracking-wide">{label}</p>
+      <div className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-gray-100/50 dark:border-slate-700 text-xs ring-1 ring-black/5">
+        <p className="font-bold text-gray-500 dark:text-slate-400 mb-2 uppercase tracking-wide">{label}</p>
         <div className="space-y-1.5">
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center gap-2">
               <div className="w-2.5 h-2.5 rounded-full shadow-sm" style={{ backgroundColor: entry.color || entry.fill }} />
-              <span className="text-gray-600 font-medium">{entry.name}:</span>
-              <span className="text-gray-900 font-black ml-auto">
+              <span className="text-gray-600 dark:text-slate-300 font-medium">{entry.name}:</span>
+              <span className="text-gray-900 dark:text-slate-100 font-black ml-auto">
                 {formatter ? formatter(entry.value) : formatCurrency(entry.value)}
               </span>
             </div>
@@ -95,6 +96,7 @@ const renderCustomizedLabel = (props: any) => {
 export default function Statistics({ onBack, onOpenSettings, primaryColor }: StatisticsProps) {
   const [loading, setLoading] = useState(true)
   const { user } = useAuth()
+  const { isDark } = useTheme()
 
 
   // Dati Grezzi
@@ -456,19 +458,19 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
     }
 
     return (
-      <div className="min-h-screen bg-gray-50 pb-24 animate-in slide-in-from-right-10 duration-200 fade-in">
+      <div className="min-h-screen bg-gray-50 dark:bg-slate-900 pb-24 animate-in slide-in-from-right-10 duration-200 fade-in">
         {/* HEADER DETAIL */}
-        <div className="bg-white sticky top-0 z-10 border-b border-gray-100 px-4 py-4 shadow-sm flex items-center justify-between pt-safe">
+        <div className="bg-white dark:bg-slate-900/95 sticky top-0 z-10 border-b border-gray-100 dark:border-slate-800 px-4 py-4 shadow-sm flex items-center justify-between pt-safe backdrop-blur-md">
           <div className="flex items-center gap-3">
             <button onClick={() => {
               if (activeSubCategory) setActiveSubCategory(null)
               else setActiveDrillCategory(null)
-            }} className="p-2 -ml-2 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors text-gray-700">
+            }} className="p-2 -ml-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full transition-colors text-gray-700 dark:text-slate-200">
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: activeDrillCategory.color }} />
-              <h1 className="text-lg font-black text-gray-900 leading-none truncate max-w-[200px]">
+              <h1 className="text-lg font-black text-gray-900 dark:text-slate-100 leading-none truncate max-w-[200px]">
                 {activeSubCategory ? `${activeSubCategory}` : activeDrillCategory.name}
               </h1>
             </div>
@@ -476,17 +478,17 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
         </div>
 
         <div className="max-w-md mx-auto px-4 py-6 space-y-6">
-          <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-center">
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Totale Periodo</p>
-            <p className={cn("text-3xl font-black tracking-tight", isIncome ? "text-emerald-600" : "text-rose-600")}>
+          <div className="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-gray-100 dark:border-slate-700/80 text-center">
+            <p className="text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-widest mb-1">Totale Periodo</p>
+            <p className={cn("text-3xl font-black tracking-tight", isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>
               {isIncome ? "+" : "-"}{formatCurrency(displayValue)}
             </p>
           </div>
 
           {/* Sottocategorie Breakdown */}
           {!activeSubCategory && activeDrillCategory.subCategories.size > 0 && (
-            <div className="bg-white rounded-3xl p-5 shadow-sm border border-gray-100">
-              <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 flex items-center gap-2">
+            <div className="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-gray-100 dark:border-slate-700/80">
+              <h3 className="text-xs font-bold text-gray-400 dark:text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
                 <Layers className="w-4 h-4" /> Ripartizione Esatta
               </h3>
               <div className="space-y-3">
@@ -494,15 +496,15 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
                   <button
                     key={name}
                     onClick={() => setActiveSubCategory(name)}
-                    className="w-full flex justify-between items-center group bg-gray-50/50 hover:bg-gray-100 p-3 rounded-xl border border-gray-100/50 transition-all active:scale-[0.98]"
+                    className="w-full flex justify-between items-center group bg-gray-50/50 dark:bg-slate-900/60 hover:bg-gray-100 dark:hover:bg-slate-700 p-3 rounded-xl border border-gray-100/50 dark:border-slate-700 transition-all active:scale-[0.98]"
                   >
-                    <span className="text-gray-700 font-medium text-sm group-hover:text-gray-900 transition-colors">{name}</span>
+                    <span className="text-gray-700 dark:text-slate-200 font-medium text-sm group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{name}</span>
                     <div className="flex items-center gap-3">
-                      <div className="w-16 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                      <div className="w-16 h-1.5 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
                         <div className="h-full rounded-full" style={{ width: `${(val / activeDrillCategory.value) * 100}%`, backgroundColor: activeDrillCategory.color }} />
                       </div>
-                      <span className="font-bold text-gray-900 w-16 text-right whitespace-nowrap">{formatCurrency(val)}</span>
-                      <ChevronRight className="w-4 h-4 text-gray-300 group-hover:translate-x-1 transition-transform" />
+                      <span className="font-bold text-gray-900 dark:text-slate-100 w-16 text-right whitespace-nowrap">{formatCurrency(val)}</span>
+                      <ChevronRight className="w-4 h-4 text-gray-300 dark:text-slate-500 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
                 ))}
@@ -512,22 +514,22 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
 
           {/* Top Transazioni */}
           <div>
-            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 ml-2 flex items-center gap-2">
+            <h3 className="text-xs font-bold text-gray-400 dark:text-slate-400 uppercase tracking-wider mb-3 ml-2 flex items-center gap-2">
               Ultime Transazioni Registrate
             </h3>
             <div className="space-y-2">
               {transactionsToDisplay.map(t => (
-                <div key={t.id} className="flex justify-between items-center bg-white p-4 rounded-2xl border border-gray-100 shadow-sm active:scale-[0.98] transition-transform">
+                <div key={t.id} className="flex justify-between items-center bg-white dark:bg-slate-800 p-4 rounded-2xl border border-gray-100 dark:border-slate-700/80 shadow-sm active:scale-[0.98] transition-transform">
                   <div className="overflow-hidden pr-2 flex flex-col justify-center">
-                    <p className="text-sm font-bold text-gray-900 truncate">{t.description || 'Nessuna descrizione'}</p>
+                    <p className="text-sm font-bold text-gray-900 dark:text-slate-100 truncate">{t.description || 'Nessuna descrizione'}</p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-[11px] text-gray-400 font-medium">{formatDate(t.date)}</p>
+                      <p className="text-[11px] text-gray-400 dark:text-slate-400 font-medium">{formatDate(t.date)}</p>
                       {!activeSubCategory && t.subCategoryName && (
-                        <span className="text-[9px] font-bold text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded-md">{t.subCategoryName}</span>
+                        <span className="text-[9px] font-bold text-gray-500 dark:text-slate-300 bg-gray-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-md">{t.subCategoryName}</span>
                       )}
                     </div>
                   </div>
-                  <span className="text-sm font-black whitespace-nowrap">{formatCurrency(Math.abs(t.amount))}</span>
+                  <span className="text-sm font-black text-gray-900 dark:text-slate-100 whitespace-nowrap">{formatCurrency(Math.abs(t.amount))}</span>
                 </div>
               ))}
             </div>
@@ -539,17 +541,17 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
 
   // RENDER VISTA PRINCIPALE
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900 pb-24 transition-colors duration-200">
       {/* HEADER & CONTROLLI */}
-      <div className="bg-white/80 backdrop-blur-lg sticky top-0 z-40 border-b border-gray-100/50 px-4 py-4 flex flex-col gap-5 shadow-sm pt-safe">
+      <div className="bg-white/80 dark:bg-slate-900/90 backdrop-blur-lg sticky top-0 z-40 border-b border-gray-100/50 dark:border-slate-800 px-4 py-4 flex flex-col gap-5 shadow-sm pt-safe">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <button onClick={onBack} className="p-2.5 -ml-2 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors active:scale-95">
-              <ArrowLeft className="w-5 h-5 text-gray-900" />
+            <button onClick={onBack} className="p-2.5 -ml-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full transition-colors active:scale-95">
+              <ArrowLeft className="w-5 h-5 text-gray-900 dark:text-slate-100" />
             </button>
-            <h1 className="text-2xl font-black text-gray-900 tracking-tight">Analisi</h1>
+            <h1 className="text-2xl font-black text-gray-900 dark:text-slate-100 tracking-tight">Analisi</h1>
           </div>
-          <button onClick={onOpenSettings} className="p-2.5 bg-gray-50 hover:bg-gray-100 rounded-full text-gray-600 transition-colors active:scale-95">
+          <button onClick={onOpenSettings} className="p-2.5 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full text-gray-600 dark:text-slate-300 transition-colors active:scale-95">
             <Settings className="w-5 h-5" />
           </button>
         </div>
@@ -557,14 +559,14 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
         {/* TIME CONTROLS (Pills iOS Style) */}
         <div className="flex flex-col gap-4">
           {/* Slider Orizzontale Frequenza */}
-          <div className="bg-gray-200/50 p-1.5 rounded-2xl flex gap-1 relative">
+          <div className="bg-gray-200/50 dark:bg-slate-800 p-1.5 rounded-2xl flex gap-1 relative">
             {(['MONTH', '6M', 'YEAR', 'CUSTOM'] as const).map((r) => (
               <button
                 key={r}
                 onClick={() => setPieRange(r)}
                 className={cn(
                   "flex-1 py-2 text-[11px] font-bold rounded-xl transition-all duration-300 text-center tracking-wide z-10",
-                  pieRange === r ? "bg-white text-gray-900 shadow-sm transform scale-100" : "text-gray-500 hover:text-gray-700 hover:bg-gray-200/50 transform scale-95"
+                  pieRange === r ? "bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 shadow-sm transform scale-100" : "text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 hover:bg-gray-200/50 dark:hover:bg-slate-700/50 transform scale-95"
                 )}
               >
                 {r === 'MONTH' ? 'Mese' : r === '6M' ? '6 Mesi' : r === 'YEAR' ? 'Anno' : 'Periodo'}
@@ -576,33 +578,33 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
           <div className="flex items-center gap-2">
             {pieRange === 'MONTH' && (
               <>
-                <div className="relative group bg-gray-50 border border-gray-200/50 hover:border-gray-300 rounded-xl px-3 py-1.5 flex items-center gap-1 cursor-pointer transition-colors">
-                  <select value={selectedMonth} onChange={e => setSelectedMonth(Number(e.target.value))} className="appearance-none bg-transparent text-sm font-bold text-gray-900 outline-none cursor-pointer w-full z-10">
-                    {months.map(m => <option key={m} value={m}>{new Date(2000, m - 1).toLocaleDateString('it-IT', { month: 'long' }).toUpperCase()}</option>)}
+                <div className="relative group bg-gray-50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600 rounded-xl px-3 py-1.5 flex items-center gap-1 cursor-pointer transition-colors">
+                  <select value={selectedMonth} onChange={e => setSelectedMonth(Number(e.target.value))} className="appearance-none bg-transparent text-sm font-bold text-gray-900 dark:text-slate-100 outline-none cursor-pointer w-full z-10">
+                    {months.map(m => <option key={m} value={m} className="dark:bg-slate-800">{new Date(2000, m - 1).toLocaleDateString('it-IT', { month: 'long' }).toUpperCase()}</option>)}
                   </select>
                   <ChevronDown className="w-3 h-3 text-gray-400 absolute right-2 pointer-events-none" />
                 </div>
-                <div className="relative group bg-gray-50 border border-gray-200/50 hover:border-gray-300 rounded-xl pl-3 pr-6 py-1.5 flex items-center cursor-pointer transition-colors">
-                  <select value={selectedYear} onChange={e => setSelectedYear(Number(e.target.value))} className="appearance-none bg-transparent text-sm font-bold text-gray-900 outline-none cursor-pointer w-full z-10 w-12">
-                    {years.map(y => <option key={y} value={y}>{y}</option>)}
+                <div className="relative group bg-gray-50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600 rounded-xl pl-3 pr-6 py-1.5 flex items-center cursor-pointer transition-colors">
+                  <select value={selectedYear} onChange={e => setSelectedYear(Number(e.target.value))} className="appearance-none bg-transparent text-sm font-bold text-gray-900 dark:text-slate-100 outline-none cursor-pointer w-full z-10 w-12">
+                    {years.map(y => <option key={y} value={y} className="dark:bg-slate-800">{y}</option>)}
                   </select>
                   <ChevronDown className="w-3 h-3 text-gray-400 absolute right-2 pointer-events-none" />
                 </div>
               </>
             )}
             {pieRange === 'YEAR' && (
-              <div className="relative group bg-gray-50 border border-gray-200/50 hover:border-gray-300 rounded-xl pl-4 pr-8 py-2 flex items-center cursor-pointer transition-colors">
-                <select value={selectedYear} onChange={e => setSelectedYear(Number(e.target.value))} className="appearance-none bg-transparent text-sm font-bold text-gray-900 outline-none cursor-pointer w-full z-10">
-                  {years.map(y => <option key={y} value={y}>{y}</option>)}
+              <div className="relative group bg-gray-50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700 hover:border-gray-300 dark:hover:border-slate-600 rounded-xl pl-4 pr-8 py-2 flex items-center cursor-pointer transition-colors">
+                <select value={selectedYear} onChange={e => setSelectedYear(Number(e.target.value))} className="appearance-none bg-transparent text-sm font-bold text-gray-900 dark:text-slate-100 outline-none cursor-pointer w-full z-10">
+                  {years.map(y => <option key={y} value={y} className="dark:bg-slate-800">{y}</option>)}
                 </select>
                 <ChevronDown className="w-4 h-4 text-gray-400 absolute right-3 pointer-events-none" />
               </div>
             )}
             {pieRange === 'CUSTOM' && (
               <div className="flex items-center gap-2 w-full">
-                <div className="relative flex-1"><Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-primary" /><input type="date" value={customStart} onChange={(e) => setCustomStart(e.target.value)} className="w-full bg-gray-50 pl-9 pr-2 py-2 rounded-xl text-xs font-bold text-gray-700 outline-none focus:ring-2 focus:ring-primary/20 transition-all border border-gray-100" /></div>
-                <ArrowRight className="w-3 h-3 justify-center text-gray-300 flex-none" />
-                <div className="relative flex-1"><Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-primary" /><input type="date" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} className="w-full bg-gray-50 pl-9 pr-2 py-2 rounded-xl text-xs font-bold text-gray-700 outline-none focus:ring-2 focus:ring-primary/20 transition-all border border-gray-100" /></div>
+                <div className="relative flex-1"><Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-primary dark:text-slate-400" /><input type="date" value={customStart} onChange={(e) => setCustomStart(e.target.value)} className="w-full bg-gray-50 dark:bg-slate-800 pl-9 pr-2 py-2 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-primary/20 transition-all border border-gray-100 dark:border-slate-700" /></div>
+                <ArrowRight className="w-3 h-3 justify-center text-gray-300 dark:text-slate-600 flex-none" />
+                <div className="relative flex-1"><Calendar className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-primary dark:text-slate-400" /><input type="date" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} className="w-full bg-gray-50 dark:bg-slate-800 pl-9 pr-2 py-2 rounded-xl text-xs font-bold text-gray-700 dark:text-slate-200 outline-none focus:ring-2 focus:ring-primary/20 transition-all border border-gray-100 dark:border-slate-700" /></div>
               </div>
             )}
           </div>
@@ -613,49 +615,49 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
 
         {/* 1. KPI CARDS (Nuovo Design Glassmorphism) */}
         {loading ? (
-          <div className="h-24 bg-gray-200 rounded-3xl animate-pulse"></div>
+          <div className="h-24 bg-gray-200 dark:bg-slate-800 rounded-3xl animate-pulse"></div>
         ) : (
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-4 bg-gradient-to-br from-gray-50 to-white rounded-3xl shadow-sm border border-gray-200/50 flex flex-col items-center justify-center text-center">
-              <div className={cn("p-2 rounded-xl mb-2.5", kpi.netSavings >= 0 ? "bg-emerald-100 text-emerald-600" : "bg-rose-100 text-rose-600")}>
+            <div className="p-4 bg-gradient-to-br from-gray-50 to-white dark:from-slate-800 dark:to-slate-800/90 rounded-3xl shadow-sm border border-gray-200/50 dark:border-slate-700/80 flex flex-col items-center justify-center text-center">
+              <div className={cn("p-2 rounded-xl mb-2.5", kpi.netSavings >= 0 ? "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-400" : "bg-rose-100 text-rose-600 dark:bg-rose-950/70 dark:text-rose-400")}>
                 <Activity className="w-4 h-4" />
               </div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 shadow-sm">Cash Flow</p>
-              <p className={cn("text-xs font-black truncate max-w-full", kpi.netSavings >= 0 ? "text-emerald-600" : "text-rose-600")}>
+              <p className="text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-widest mb-1">Cash Flow</p>
+              <p className={cn("text-xs font-black truncate max-w-full", kpi.netSavings >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>
                 {kpi.netSavings > 0 ? '+' : ''}{formatCurrency(kpi.netSavings)}
               </p>
             </div>
 
-            <div className="p-4 bg-gradient-to-br from-gray-50 to-white rounded-3xl shadow-sm border border-gray-200/50 flex flex-col items-center justify-center text-center">
-              <div className="p-2 rounded-xl mb-2.5 bg-blue-100 text-blue-600">
+            <div className="p-4 bg-gradient-to-br from-gray-50 to-white dark:from-slate-800 dark:to-slate-800/90 rounded-3xl shadow-sm border border-gray-200/50 dark:border-slate-700/80 flex flex-col items-center justify-center text-center">
+              <div className="p-2 rounded-xl mb-2.5 bg-blue-100 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400">
                 <PiggyBank className="w-4 h-4" />
               </div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 shadow-sm">Risparmio</p>
-              <p className="text-sm font-black text-gray-900">{kpi.savingsRate.toFixed(0)}%</p>
+              <p className="text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-widest mb-1">Risparmio</p>
+              <p className="text-sm font-black text-gray-900 dark:text-slate-100">{kpi.savingsRate.toFixed(0)}%</p>
             </div>
 
-            <div className="p-4 bg-gradient-to-br from-gray-50 to-white rounded-3xl shadow-sm border border-gray-200/50 flex flex-col items-center justify-center text-center relative overflow-hidden group">
-              <div className="p-2 rounded-xl mb-2.5 bg-orange-100 text-orange-600 relative z-10 group-hover:scale-110 transition-transform">
+            <div className="p-4 bg-gradient-to-br from-gray-50 to-white dark:from-slate-800 dark:to-slate-800/90 rounded-3xl shadow-sm border border-gray-200/50 dark:border-slate-700/80 flex flex-col items-center justify-center text-center relative overflow-hidden group">
+              <div className="p-2 rounded-xl mb-2.5 bg-orange-100 text-orange-600 dark:bg-orange-950/70 dark:text-orange-400 relative z-10 group-hover:scale-110 transition-transform">
                 <Flame className="w-4 h-4" />
               </div>
-              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 shadow-sm relative z-10">Burn Rate</p>
-              <p className="text-[11px] font-black text-gray-900 relative z-10">{formatCurrency(kpi.burnRate)}<span className="text-[9px] text-gray-400 font-bold">/gg</span></p>
+              <p className="text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-widest mb-1 relative z-10">Burn Rate</p>
+              <p className="text-[11px] font-black text-gray-900 dark:text-slate-100 relative z-10">{formatCurrency(kpi.burnRate)}<span className="text-[9px] text-gray-400 dark:text-slate-400 font-bold">/gg</span></p>
             </div>
           </div>
         )}
 
         {/* 2. GRAFICO CASH FLOW MENSILE (Restyling Netto) */}
         {!loading && cashFlowData.length > 0 && (
-          <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-200/50">
+          <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-6 shadow-sm border border-gray-200/50 dark:border-slate-700/80">
             <div className="flex items-center justify-between mb-8">
-              <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-                <div className="w-1.5 h-4 bg-gray-900 rounded-full"></div>
+              <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
+                <div className="w-1.5 h-4 bg-gray-900 dark:bg-slate-200 rounded-full"></div>
                 Flusso Monetario
               </h2>
               {!singleMonthFlow && (
                 <div className="flex gap-4">
-                  <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-sm"></div><span className="text-[11px] font-bold text-gray-400 uppercase">In</span></div>
-                  <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#ef4444] shadow-sm"></div><span className="text-[11px] font-bold text-gray-400 uppercase">Out</span></div>
+                  <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#10b981] shadow-sm"></div><span className="text-[11px] font-bold text-gray-400 dark:text-slate-400 uppercase">In</span></div>
+                  <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-[#ef4444] shadow-sm"></div><span className="text-[11px] font-bold text-gray-400 dark:text-slate-400 uppercase">Out</span></div>
                 </div>
               )}
             </div>
@@ -664,16 +666,16 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
               <div className="flex flex-col gap-6">
                 <div className="flex justify-between items-end">
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Totale Entrate</span>
+                    <span className="text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-wide">Totale Entrate</span>
                     <span className="text-xl font-black text-emerald-500">{formatCurrency(isUserPro && showNetIncome ? singleMonthFlow.netIncome : singleMonthFlow.inc)}</span>
                   </div>
                   <div className="flex flex-col gap-1 text-right">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Totale Uscite</span>
+                    <span className="text-[10px] font-bold text-gray-400 dark:text-slate-400 uppercase tracking-wide">Totale Uscite</span>
                     <span className="text-xl font-black text-rose-500">{formatCurrency(singleMonthFlow.exp)}</span>
                   </div>
                 </div>
 
-                <div className="h-4 w-full bg-gray-100 rounded-full overflow-hidden flex shadow-inner">
+                <div className="h-4 w-full bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden flex shadow-inner">
                   {(() => {
                     const inc = isUserPro && showNetIncome ? singleMonthFlow.netIncome : singleMonthFlow.inc;
                     const exp = singleMonthFlow.exp;
@@ -691,9 +693,9 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
               <div className="h-[200px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={cashFlowData} barGap={4} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? '#334155' : '#f3f4f6'} />
                     <XAxis dataKey="date" fontSize={11} axisLine={false} tickLine={false} dy={12} stroke="#9ca3af" fontWeight={600} />
-                    <Tooltip cursor={{ fill: '#f9fafb', radius: 8 }} content={<CustomTooltip />} />
+                    <Tooltip cursor={{ fill: isDark ? '#334155' : '#f9fafb', radius: 8 }} content={<CustomTooltip />} />
                     <Bar dataKey={isUserPro && showNetIncome ? "netIncome" : "inc"} name="Entrate" fill="#10b981" radius={[6, 6, 6, 6]} barSize={12} />
                     <Bar dataKey="exp" name="Uscite" fill="#ef4444" radius={[6, 6, 6, 6]} barSize={12} />
                   </BarChart>
@@ -704,24 +706,24 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
         )}
 
         {/* 3. USCITE (Donut Visuale + Lista Category Interattiva) */}
-        <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-200/50">
+        <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-6 shadow-sm border border-gray-200/50 dark:border-slate-700/80">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
               <div className="w-1.5 h-4 bg-rose-500 rounded-full"></div>
-              Ripartizione Uscite <span className="text-[10px] font-medium text-gray-400 capitalize ml-1">({
+              Ripartizione Uscite <span className="text-[10px] font-medium text-gray-400 dark:text-slate-400 capitalize ml-1">({
                 pieRange === 'MONTH' ? new Date(2000, selectedMonth - 1).toLocaleDateString('it-IT', { month: 'long' }) :
                   pieRange === '6M' ? 'Ultimi 6 Mesi' : pieRange === 'YEAR' ? selectedYear : 'Periodo'
               })</span>
             </h2>
-            <span className="text-sm font-black text-rose-500 bg-rose-50 px-3 py-1 rounded-xl whitespace-nowrap ml-2">
+            <span className="text-sm font-black text-rose-500 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-3 py-1 rounded-xl whitespace-nowrap ml-2">
               {formatCurrency(totalExpenseValue)}
             </span>
           </div>
 
           {loading ? (
-            <div className="h-64 flex items-center justify-center"><div className="w-24 h-24 border-4 border-gray-100 border-t-rose-500 rounded-full animate-spin"></div></div>
+            <div className="h-64 flex items-center justify-center"><div className="w-24 h-24 border-4 border-gray-100 dark:border-slate-700 border-t-rose-500 rounded-full animate-spin"></div></div>
           ) : processedExpenses.length === 0 ? (
-            <div className="h-32 flex items-center justify-center text-gray-300 font-medium text-xs mt-4 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50">Nessuna uscita nel periodo</div>
+            <div className="h-32 flex items-center justify-center text-gray-300 dark:text-slate-500 font-medium text-xs mt-4 border-2 border-dashed border-gray-100 dark:border-slate-700 rounded-2xl bg-gray-50 dark:bg-slate-900/50">Nessuna uscita nel periodo</div>
           ) : (
             <>
               <div className="h-[200px] relative mt-4">
@@ -733,7 +735,7 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
                       innerRadius={65} outerRadius={85}
                       paddingAngle={4}
                       dataKey="value"
-                      stroke="white"
+                      stroke={isDark ? '#1e293b' : 'white'}
                       strokeWidth={2}
                       isAnimationActive={true}
                       onClick={(_, index) => setActiveDrillCategory(processedExpenses[index])}
@@ -752,16 +754,16 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
                   <button
                     key={p.id}
                     onClick={() => setActiveDrillCategory(p)}
-                    className="flex justify-between items-center bg-gray-50/50 hover:bg-gray-100 p-3 rounded-2xl border border-gray-100/50 transition-all active:scale-[0.98] group"
+                    className="flex justify-between items-center bg-gray-50/50 dark:bg-slate-900/60 hover:bg-gray-100 dark:hover:bg-slate-700 p-3 rounded-2xl border border-gray-100/50 dark:border-slate-700 transition-all active:scale-[0.98] group"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-3 h-3 rounded-full shadow-sm group-hover:scale-125 transition-transform" style={{ backgroundColor: p.color }} />
-                      <span className="font-bold text-gray-700 text-sm">{p.name}</span>
-                      {p.subCategories.size > 0 && <span className="bg-gray-200 text-gray-500 text-[9px] font-black px-1.5 py-0.5 rounded-full">{p.subCategories.size}</span>}
+                      <span className="font-bold text-gray-700 dark:text-slate-200 text-sm">{p.name}</span>
+                      {p.subCategories.size > 0 && <span className="bg-gray-200 dark:bg-slate-700 text-gray-500 dark:text-slate-300 text-[9px] font-black px-1.5 py-0.5 rounded-full">{p.subCategories.size}</span>}
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-black text-gray-900 text-sm">{formatCurrency(p.value)}</span>
-                      <ChevronRight className="w-4 h-4 text-gray-300 group-hover:translate-x-1 transition-transform" />
+                      <span className="font-black text-gray-900 dark:text-slate-100 text-sm">{formatCurrency(p.value)}</span>
+                      <ChevronRight className="w-4 h-4 text-gray-300 dark:text-slate-500 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
                 ))}
@@ -772,32 +774,32 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
 
 
         {/* 4. ENTRATE (Donut Visuale + Lista Category Interattiva) */}
-        <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-200/50">
+        <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-6 shadow-sm border border-gray-200/50 dark:border-slate-700/80">
           <div className="flex items-center justify-between mb-2">
             <div className="flex flex-col gap-1">
-              <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+              <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
                 <div className="w-1.5 h-4 bg-emerald-500 rounded-full"></div>
-                Origine Entrate <span className="text-[10px] font-medium text-gray-400 capitalize ml-1">({
+                Origine Entrate <span className="text-[10px] font-medium text-gray-400 dark:text-slate-400 capitalize ml-1">({
                   pieRange === 'MONTH' ? new Date(2000, selectedMonth - 1).toLocaleDateString('it-IT', { month: 'long' }) :
                     pieRange === '6M' ? 'Ultimi 6 Mesi' : pieRange === 'YEAR' ? selectedYear : 'Periodo'
                 })</span>
               </h2>
               {isUserPro && (
-                <button onClick={() => setShowNetIncome(!showNetIncome)} className={cn("text-[9px] font-bold px-2 py-1 rounded-lg border transition-all mt-1 w-max", showNetIncome ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-white text-gray-400 border-gray-200")}>
+                <button onClick={() => setShowNetIncome(!showNetIncome)} className={cn("text-[9px] font-bold px-2 py-1 rounded-lg border transition-all mt-1 w-max", showNetIncome ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800" : "bg-white dark:bg-slate-900 text-gray-400 dark:text-slate-400 border-gray-200 dark:border-slate-700")}>
                   {showNetIncome ? "Mostrando Netto" : "Mostra Netto (P.IVA)"}
                 </button>
               )}
             </div>
 
-            <span className="text-sm font-black text-emerald-500 bg-emerald-50 px-3 py-1 rounded-xl shadow-sm border border-emerald-100/50">
+            <span className="text-sm font-black text-emerald-500 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-3 py-1 rounded-xl shadow-sm border border-emerald-100/50 dark:border-emerald-900">
               {formatCurrency(totalIncomeValue)}
             </span>
           </div>
 
           {loading ? (
-            <div className="h-64 flex items-center justify-center"><div className="w-24 h-24 border-4 border-gray-100 border-t-emerald-500 rounded-full animate-spin"></div></div>
+            <div className="h-64 flex items-center justify-center"><div className="w-24 h-24 border-4 border-gray-100 dark:border-slate-700 border-t-emerald-500 rounded-full animate-spin"></div></div>
           ) : processedIncome.length === 0 ? (
-            <div className="h-32 flex items-center justify-center text-gray-300 font-medium text-xs mt-4 border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50">Nessuna entrata nel periodo</div>
+            <div className="h-32 flex items-center justify-center text-gray-300 dark:text-slate-500 font-medium text-xs mt-4 border-2 border-dashed border-gray-100 dark:border-slate-700 rounded-2xl bg-gray-50 dark:bg-slate-900/50">Nessuna entrata nel periodo</div>
           ) : (
             <>
               <div className="h-[200px] relative mt-4">
@@ -809,7 +811,7 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
                       innerRadius={65} outerRadius={85}
                       paddingAngle={4}
                       dataKey="value"
-                      stroke="white"
+                      stroke={isDark ? '#1e293b' : 'white'}
                       strokeWidth={2}
                       isAnimationActive={true}
                       onClick={(_, index) => setActiveDrillCategory(processedIncome[index])}
@@ -828,16 +830,16 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
                   <button
                     key={p.id}
                     onClick={() => setActiveDrillCategory(p)}
-                    className="flex justify-between items-center bg-gray-50/50 hover:bg-gray-100 p-3 rounded-2xl border border-gray-100/50 transition-all active:scale-[0.98] group"
+                    className="flex justify-between items-center bg-gray-50/50 dark:bg-slate-900/60 hover:bg-gray-100 dark:hover:bg-slate-700 p-3 rounded-2xl border border-gray-100/50 dark:border-slate-700 transition-all active:scale-[0.98] group"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-3 h-3 rounded-full shadow-sm group-hover:scale-125 transition-transform" style={{ backgroundColor: p.color }} />
-                      <span className="font-bold text-gray-700 text-sm">{p.name}</span>
-                      {p.subCategories.size > 0 && <span className="bg-gray-200 text-gray-500 text-[9px] font-black px-1.5 py-0.5 rounded-full">{p.subCategories.size}</span>}
+                      <span className="font-bold text-gray-700 dark:text-slate-200 text-sm">{p.name}</span>
+                      {p.subCategories.size > 0 && <span className="bg-gray-200 dark:bg-slate-700 text-gray-500 dark:text-slate-300 text-[9px] font-black px-1.5 py-0.5 rounded-full">{p.subCategories.size}</span>}
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="font-black text-gray-900 text-sm">{formatCurrency(p.value)}</span>
-                      <ChevronRight className="w-4 h-4 text-gray-300 group-hover:translate-x-1 transition-transform" />
+                      <span className="font-black text-gray-900 dark:text-slate-100 text-sm">{formatCurrency(p.value)}</span>
+                      <ChevronRight className="w-4 h-4 text-gray-300 dark:text-slate-500 group-hover:translate-x-1 transition-transform" />
                     </div>
                   </button>
                 ))}
@@ -848,20 +850,20 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
 
         {/* 5. TRADING P&L (Solo se presente) */}
         {/* 6. ASSET ALLOCATION */}
-        <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-200/50">
+        <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-6 shadow-sm border border-gray-200/50 dark:border-slate-700/80">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+            <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
               <div className="w-1.5 h-4 bg-blue-500 rounded-full"></div>
               Asset Allocation
             </h2>
-            <div className="p-2 bg-blue-50 rounded-xl text-blue-600">
+            <div className="p-2 bg-blue-50 dark:bg-blue-950/60 rounded-xl text-blue-600 dark:text-blue-400">
               <Wallet className="w-4 h-4" />
             </div>
           </div>
 
           {investmentData.length === 0 ? (
-            <div className="h-40 flex flex-col items-center justify-center text-center border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50">
-              <p className="text-gray-400 text-xs font-bold uppercase tracking-widest">Nessun investimento</p>
+            <div className="h-40 flex flex-col items-center justify-center text-center border-2 border-dashed border-gray-100 dark:border-slate-700 rounded-2xl bg-gray-50 dark:bg-slate-900/50">
+              <p className="text-gray-400 dark:text-slate-500 text-xs font-bold uppercase tracking-widest">Nessun investimento</p>
             </div>
           ) : (
             <div className="h-[250px] relative">
@@ -876,7 +878,7 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
                     dataKey="value"
                     label={renderCustomizedLabel}
                     labelLine={false}
-                    stroke="white"
+                    stroke={isDark ? '#1e293b' : 'white'}
                     strokeWidth={3}
                     className="cursor-pointer"
                   >
@@ -889,7 +891,7 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
                       'Valore'
                     ]}
                   />
-                  <Legend layout="horizontal" verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ fontSize: '11px', paddingTop: '20px', fontWeight: '600', color: '#4b5563' }} />
+                  <Legend layout="horizontal" verticalAlign="bottom" align="center" iconType="circle" wrapperStyle={{ fontSize: '11px', paddingTop: '20px', fontWeight: '600', color: isDark ? '#cbd5e1' : '#4b5563' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -897,26 +899,26 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
         </div>
 
         {/* 7. NET WORTH CHART (Vero Storico Compatto) */}
-        <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-200/50 mb-8">
+        <div className="bg-white dark:bg-slate-800 rounded-[2rem] p-6 shadow-sm border border-gray-200/50 dark:border-slate-700/80 mb-8">
           <div className="flex flex-col gap-5 mb-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+              <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 flex items-center gap-2">
                 <div className="w-1.5 h-4 bg-indigo-500 rounded-full"></div>
                 Trend Patrimonio
               </h2>
-              <div className="p-2 bg-indigo-50 rounded-xl text-indigo-600">
+              <div className="p-2 bg-indigo-50 dark:bg-indigo-950/60 rounded-xl text-indigo-600 dark:text-indigo-400">
                 <TrendingUp className="w-4 h-4" />
               </div>
             </div>
 
-            <div className="flex bg-gray-50 p-1.5 rounded-xl border border-gray-100">
+            <div className="flex bg-gray-50 dark:bg-slate-900 p-1.5 rounded-xl border border-gray-100 dark:border-slate-700">
               {(['1M', '3M', '6M', 'YTD', 'ALL'] as const).map((range) => (
                 <button
                   key={range}
                   onClick={() => setLineRange(range)}
                   className={cn(
                     "flex-1 py-1.5 text-[10px] font-bold rounded-lg transition-all",
-                    lineRange === range ? "bg-white text-indigo-600 shadow-sm border border-gray-200/50" : "text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                    lineRange === range ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm border border-gray-200/50 dark:border-slate-600" : "text-gray-400 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800"
                   )}
                 >
                   {range}
@@ -926,12 +928,12 @@ export default function Statistics({ onBack, onOpenSettings, primaryColor }: Sta
           </div>
 
           {netWorthData.length === 0 ? (
-            <div className="h-56 flex items-center justify-center text-gray-300 text-xs border-2 border-dashed border-gray-100 rounded-2xl bg-gray-50 font-bold uppercase tracking-widest">Nessun dato storico</div>
+            <div className="h-56 flex items-center justify-center text-gray-300 dark:text-slate-500 text-xs border-2 border-dashed border-gray-100 dark:border-slate-700 rounded-2xl bg-gray-50 dark:bg-slate-900/50 font-bold uppercase tracking-widest">Nessun dato storico</div>
           ) : (
             <div className="h-[250px] w-full -ml-5">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={netWorthData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#334155' : '#f3f4f6'} vertical={false} />
                   <XAxis dataKey="date" stroke="#9ca3af" fontSize={10} tickLine={false} axisLine={false} dy={12} minTickGap={20} fontWeight={600} />
                   <YAxis stroke="#9ca3af" fontSize={10} tickFormatter={(value) => `€${Math.round(value / 1000)}k`} tickLine={false} axisLine={false} dx={-5} fontWeight={600} />
                   <Tooltip content={<CustomTooltip />} />

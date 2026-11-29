@@ -140,70 +140,70 @@ export function ProfileSettings({ primaryColor, onColorChange, onProfileUpdate, 
 
     return (
         <div className="space-y-6 animate-in slide-in-from-left-2 duration-300">
-            <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/80">
                 <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-blue-50 text-blue-600 rounded-xl">
+                    <div className="p-2 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl">
                         <Wallet className="w-5 h-5" />
                     </div>
-                    <h2 className="font-bold text-gray-900">Situazione di Partenza</h2>
+                    <h2 className="font-bold text-gray-900 dark:text-slate-100">Situazione di Partenza</h2>
                 </div>
                 
                 <div className="space-y-4">
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-gray-500 dark:text-slate-400">
                         Imposta qui la liquidità che hai già sui conti correnti al momento dell'installazione dell'app.
                     </p>
                     <div>
-                        <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Liquidità Iniziale (€)</label>
+                        <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase mb-1 block">Liquidità Iniziale (€)</label>
                         <div className="flex gap-2">
                             <input
                                 type="number"
                                 value={initialLiquidity}
                                 onChange={(e) => setInitialLiquidity(e.target.value)}
-                                className="flex-1 p-3 bg-gray-50 rounded-xl border-2 border-transparent focus:border-blue-500 outline-none font-bold text-gray-900"
+                                className="flex-1 p-3 bg-gray-50 dark:bg-slate-900 rounded-xl border-2 border-transparent dark:border-slate-700 focus:border-blue-500 outline-none font-bold text-gray-900 dark:text-slate-100"
                                 placeholder="0.00"
                             />
                         </div>
                     </div>
                     
-                    <div className="p-3 bg-gray-50 rounded-xl border border-gray-100 mt-2">
-                        <p className="text-xs text-gray-600 font-medium mb-2">
+                    <div className="p-3 bg-gray-50 dark:bg-slate-900 rounded-xl border border-gray-100 dark:border-slate-700 mt-2">
+                        <p className="text-xs text-gray-600 dark:text-slate-300 font-medium mb-2">
                             Hai già degli investimenti?
                         </p>
                         <button 
                             onClick={onBack} 
-                            className="w-full text-left text-xs text-blue-600 font-bold flex items-center justify-between group"
+                            className="w-full text-left text-xs text-blue-600 dark:text-blue-400 font-bold flex items-center justify-between group"
                         >
                             Vai alla sezione Investimenti
                             <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </button>
-                        <p className="text-[10px] text-gray-400 mt-1">
+                        <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1">
                             Aggiungili lì selezionando "Già in portafoglio" per non scalare la liquidità.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center gap-2">
-                    <User className="w-4 h-4 text-blue-600" />
-                    <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Profilo & Aspetto</h2>
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/80 overflow-hidden">
+                <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700 bg-gray-50/50 dark:bg-slate-900/50 flex items-center gap-2">
+                    <User className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                    <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 uppercase tracking-wide">Profilo & Aspetto</h2>
                 </div>
                 <div className="p-5 space-y-6">
                     <div>
-                        <label className="text-xs font-bold text-gray-500 uppercase ml-1">Nome Visualizzato</label>
+                        <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase ml-1">Nome Visualizzato</label>
                         <input
                             type="text"
                             value={displayName}
                             onChange={(e) => setDisplayName(e.target.value)}
-                            className="w-full mt-1 p-3 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-medium text-sm"
+                            className="w-full mt-1 p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 transition-all font-medium text-sm"
                             placeholder="Il tuo nome"
                         />
                     </div>
                     
                     <div>
-                        <label className="text-xs font-bold text-gray-500 uppercase mb-2 block">Colore Tema Principale</label>
+                        <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase mb-2 block">Colore Tema Principale</label>
                         <div className="flex gap-3 items-center">
-                            <div className="relative w-14 h-14 rounded-2xl overflow-hidden shadow-sm border border-gray-200">
+                            <div className="relative w-14 h-14 rounded-2xl overflow-hidden shadow-sm border border-gray-200 dark:border-slate-700">
                                 <input 
                                     type="color" 
                                     value={colorHex} 
@@ -216,28 +216,28 @@ export function ProfileSettings({ primaryColor, onColorChange, onProfileUpdate, 
                                     type="text" 
                                     value={colorHex} 
                                     onChange={(e) => handleLocalColorChange(e.target.value)}
-                                    className="w-full p-3 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 font-mono text-sm uppercase"
+                                    className="w-full p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 font-mono text-sm uppercase"
                                     placeholder="#000000"
                                 />
                             </div>
                         </div>
-                        <p className="text-[10px] text-gray-400 mt-2">
+                        <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-2">
                             Scegli un colore dallo spettro o inserisci il codice HEX. Verrà salvato nel tuo profilo.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center gap-2">
-                    <Briefcase className="w-4 h-4 text-purple-600" />
-                    <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Profilo Fiscale (P.IVA)</h2>
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/80 overflow-hidden">
+                <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700 bg-gray-50/50 dark:bg-slate-900/50 flex items-center gap-2">
+                    <Briefcase className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                    <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 uppercase tracking-wide">Profilo Fiscale (P.IVA)</h2>
                 </div>
                 <div className="p-5 space-y-5">
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-sm font-bold text-gray-900">Regime Forfettario</p>
-                            <p className="text-xs text-gray-500">Abilita calcolo automatico tasse</p>
+                            <p className="text-sm font-bold text-gray-900 dark:text-slate-100">Regime Forfettario</p>
+                            <p className="text-xs text-gray-500 dark:text-slate-400">Abilita calcolo automatico tasse</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input 
@@ -246,48 +246,48 @@ export function ProfileSettings({ primaryColor, onColorChange, onProfileUpdate, 
                                 checked={isProTax} 
                                 onChange={() => setIsProTax(!isProTax)} 
                             />
-                            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:bg-purple-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+                            <div className="w-11 h-6 bg-gray-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-purple-600 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
                         </label>
                     </div>
 
                     {isProTax && (
                         <div className="space-y-4 pt-2 animate-in fade-in slide-in-from-top-2">
                             <div>
-                                <label className="text-xs font-bold text-gray-500 uppercase ml-1 block mb-1">Coefficiente di Redditività (%)</label>
+                                <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase ml-1 block mb-1">Coefficiente di Redditività (%)</label>
                                 <div className="relative">
-                                    <Calculator className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                    <Calculator className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-400" />
                                     <input
                                         type="number"
                                         step="0.01"
                                         value={profitabilityCoeff}
                                         onChange={(e) => setProfitabilityCoeff(e.target.value)}
-                                        className="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-purple-500 font-medium text-sm"
+                                        className="w-full pl-10 pr-4 py-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-purple-500 font-medium text-sm"
                                         placeholder="Es. 78"
                                     />
                                 </div>
-                                <p className="text-[10px] text-gray-400 mt-1 ml-1">Percentuale del fatturato su cui calcolare le tasse.</p>
+                                <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1 ml-1">Percentuale del fatturato su cui calcolare le tasse.</p>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-xs font-bold text-gray-500 uppercase ml-1 block mb-1">Aliquota INPS (%)</label>
+                                    <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase ml-1 block mb-1">Aliquota INPS (%)</label>
                                     <input
                                         type="number"
                                         step="0.01"
                                         value={inpsRate}
                                         onChange={(e) => setInpsRate(e.target.value)}
-                                        className="w-full p-3 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-purple-500 font-medium text-sm"
+                                        className="w-full p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-purple-500 font-medium text-sm"
                                         placeholder="Es. 26.23"
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-xs font-bold text-gray-500 uppercase ml-1 block mb-1">Imposta Sostitutiva (%)</label>
+                                    <label className="text-xs font-bold text-gray-500 dark:text-slate-400 uppercase ml-1 block mb-1">Imposta Sostitutiva (%)</label>
                                     <input
                                         type="number"
                                         step="0.01"
                                         value={flatTaxRate}
                                         onChange={(e) => setFlatTaxRate(e.target.value)}
-                                        className="w-full p-3 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-purple-500 font-medium text-sm"
+                                        className="w-full p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-purple-500 font-medium text-sm"
                                         placeholder="Es. 5 o 15"
                                     />
                                 </div>
@@ -298,14 +298,14 @@ export function ProfileSettings({ primaryColor, onColorChange, onProfileUpdate, 
             </div>
 
             {profileError && (
-                <div className="p-3 bg-red-50 text-red-600 text-sm rounded-lg flex items-center gap-2 animate-in fade-in">
+                <div className="p-3 bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-rose-400 text-sm rounded-lg flex items-center gap-2 animate-in fade-in">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     {profileError}
                 </div>
             )}
-            {profileSuccess && <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 p-3 rounded-lg text-sm font-medium"><CheckCircle2 className="w-4 h-4" /> Salvato con successo!</div>}
+            {profileSuccess && <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 p-3 rounded-lg text-sm font-medium"><CheckCircle2 className="w-4 h-4" /> Salvato con successo!</div>}
 
-            <button onClick={handleSaveProfile} disabled={loading} className="w-full py-4 text-white rounded-2xl font-bold text-sm shadow-lg shadow-gray-200 active:scale-95 transition-all flex items-center justify-center gap-2" style={{ backgroundColor: colorHex }}>
+            <button onClick={handleSaveProfile} disabled={loading} className="w-full py-4 text-white rounded-2xl font-bold text-sm shadow-lg shadow-gray-200 dark:shadow-none active:scale-95 transition-all flex items-center justify-center gap-2" style={{ backgroundColor: colorHex }}>
                 <Save className="w-4 h-4" /> {loading ? 'Salvataggio...' : 'Salva Modifiche Profilo'}
             </button>
         </div>

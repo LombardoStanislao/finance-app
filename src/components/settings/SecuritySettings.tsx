@@ -64,50 +64,50 @@ export function SecuritySettings() {
 
     return (
         <div className="space-y-6 animate-in slide-in-from-left-2 duration-300">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mt-8">
-                <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center gap-2">
-                    <Lock className="w-4 h-4 text-rose-600" />
-                    <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Sicurezza Account</h2>
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/80 overflow-hidden mt-8">
+                <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700 bg-gray-50/50 dark:bg-slate-900/50 flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                    <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 uppercase tracking-wide">Sicurezza Account</h2>
                 </div>
                 <div className="p-5 space-y-6">
                     {securityMessage.text && (
-                        <div className={cn("p-3 text-sm rounded-lg flex items-center gap-2", securityMessage.type === 'error' ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-600")}>
+                        <div className={cn("p-3 text-sm rounded-lg flex items-center gap-2", securityMessage.type === 'error' ? "bg-red-50 dark:bg-red-950/60 text-red-600 dark:text-rose-400" : "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400")}>
                             {securityMessage.type === 'error' ? <AlertTriangle className="w-4 h-4 shrink-0" /> : <CheckCircle2 className="w-4 h-4 shrink-0" />}
                             {securityMessage.text}
                         </div>
                     )}
 
                     <div className="space-y-4">
-                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-2">Aggiorna Email</label>
-                            <p className="text-xs text-gray-400 mb-3">Email attuale: <span className="font-bold text-gray-600">{currentUserEmail}</span></p>
+                        <div className="bg-gray-50 dark:bg-slate-900 p-4 rounded-xl border border-gray-100 dark:border-slate-700">
+                            <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase mb-2">Aggiorna Email</label>
+                            <p className="text-xs text-gray-400 dark:text-slate-500 mb-3">Email attuale: <span className="font-bold text-gray-600 dark:text-slate-300">{currentUserEmail}</span></p>
                             <div className="flex flex-col sm:flex-row gap-3">
                                 <input 
                                     type="email"
                                     value={newEmail}
                                     onChange={(e) => setNewEmail(e.target.value)}
                                     placeholder="Nuovo indirizzo email"
-                                    className="flex-1 p-3 bg-white rounded-xl outline-none border border-gray-200 focus:border-blue-500 font-medium text-sm"
+                                    className="flex-1 p-3 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-xl outline-none border border-gray-200 dark:border-slate-700 focus:border-blue-500 font-medium text-sm"
                                 />
                                 <button 
                                     onClick={() => handleUpdateSecurity('email')}
                                     disabled={securityLoading || !newEmail}
-                                    className="px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors"
+                                    className="px-4 py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm font-bold text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors"
                                 >
                                     Cambia Email
                                 </button>
                             </div>
                         </div>
 
-                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                            <label className="block text-xs font-bold text-gray-500 uppercase mb-3">Aggiorna Password</label>
+                        <div className="bg-gray-50 dark:bg-slate-900 p-4 rounded-xl border border-gray-100 dark:border-slate-700">
+                            <label className="block text-xs font-bold text-gray-500 dark:text-slate-400 uppercase mb-3">Aggiorna Password</label>
                             <div className="flex flex-col gap-3">
                                 <input 
                                     type="password"
                                     value={currentPassword}
                                     onChange={(e) => setCurrentPassword(e.target.value)}
                                     placeholder="Password attuale"
-                                    className="w-full p-3 bg-white rounded-xl outline-none border border-gray-200 focus:border-blue-500 font-medium text-sm"
+                                    className="w-full p-3 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-xl outline-none border border-gray-200 dark:border-slate-700 focus:border-blue-500 font-medium text-sm"
                                 />
                                 <div className="flex flex-col sm:flex-row gap-3">
                                     <input 
@@ -116,7 +116,7 @@ export function SecuritySettings() {
                                         onChange={(e) => setNewPassword(e.target.value)}
                                         placeholder="Nuova password"
                                         minLength={6}
-                                        className="flex-1 p-3 bg-white rounded-xl outline-none border border-gray-200 focus:border-blue-500 font-medium text-sm"
+                                        className="flex-1 p-3 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-xl outline-none border border-gray-200 dark:border-slate-700 focus:border-blue-500 font-medium text-sm"
                                     />
                                     <input 
                                         type="password"
@@ -124,13 +124,13 @@ export function SecuritySettings() {
                                         onChange={(e) => setConfirmNewPassword(e.target.value)}
                                         placeholder="Conferma nuova password"
                                         minLength={6}
-                                        className="flex-1 p-3 bg-white rounded-xl outline-none border border-gray-200 focus:border-blue-500 font-medium text-sm"
+                                        className="flex-1 p-3 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 rounded-xl outline-none border border-gray-200 dark:border-slate-700 focus:border-blue-500 font-medium text-sm"
                                     />
                                 </div>
                                 <button 
                                     onClick={() => handleUpdateSecurity('password')}
                                     disabled={securityLoading || !currentPassword || !newPassword || !confirmNewPassword}
-                                    className="w-full py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-50 disabled:opacity-50 transition-colors mt-2"
+                                    className="w-full py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm font-bold text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors mt-2"
                                 >
                                     Cambia Password
                                 </button>

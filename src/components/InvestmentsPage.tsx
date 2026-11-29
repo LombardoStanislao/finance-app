@@ -236,6 +236,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                         if (currentAsset) {
                             const marketPrice = parseFloat(data.price)
                             updateData.current_value = roundCurrency(marketPrice * (currentAsset.quantity || 0))
+                            if (data.marketTime) updateData.updated_at = data.marketTime
                         }
                     }
                 }
@@ -260,10 +261,12 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                     const initialInvested = operationMode === 'setup' ? calculatedTotalInvested : netInvestedAmount
 
                     let initialCurrentValue = initialInvested
+                    let initialUpdatedAt = new Date().toISOString()
                     if (isAutomated && finalTicker) {
                         const { data } = await supabase.functions.invoke('update-prices', { body: { symbol: finalTicker } })
                         if (data?.price) {
                             initialCurrentValue = roundCurrency(parseFloat(data.price) * qty)
+                            if (data.marketTime) initialUpdatedAt = data.marketTime
                             if (!formName && data.name) setFormName(data.name)
                         }
                     }
@@ -277,7 +280,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                         quantity: qty,
                         invested_amount: initialInvested,
                         current_value: initialCurrentValue,
-                        updated_at: new Date().toISOString()
+                        updated_at: initialUpdatedAt
                     }).select().single()
 
                     if (error) throw error
@@ -544,27 +547,27 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
     const totalPLPercent = totalInvested > 0 ? (totalPL / totalInvested) * 100 : 0
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-24">
+        <div className="min-h-screen bg-gray-50 dark:bg-slate-900 pb-24 transition-colors duration-200">
             {/* HEADER */}
-            <div className="bg-white sticky top-0 z-20 border-b border-gray-100 shadow-sm pt-safe">
+            <div className="bg-white dark:bg-slate-900/95 sticky top-0 z-20 border-b border-gray-100 dark:border-slate-800 shadow-sm pt-safe backdrop-blur-md">
                 <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <button onClick={onBack} className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors"><ArrowLeft className="w-6 h-6 text-gray-700" /></button>
-                        <h1 className="text-xl font-bold text-gray-900">Investimenti</h1>
+                        <button onClick={onBack} className="p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors"><ArrowLeft className="w-6 h-6 text-gray-700 dark:text-slate-200" /></button>
+                        <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100">Investimenti</h1>
                     </div>
                     <div className="flex gap-2">
                         {/* TASTO PRIVACY */}
-                        <button onClick={togglePrivacy} className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full text-gray-600 border border-gray-100 active:scale-95 transition-transform">
+                        <button onClick={togglePrivacy} className="p-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full text-gray-600 dark:text-slate-300 border border-gray-100 dark:border-slate-700 active:scale-95 transition-transform">
                             {isPrivacyEnabled ? <EyeOff className="w-5 h-5" strokeWidth={2} /> : <Eye className="w-5 h-5" strokeWidth={2} />}
                         </button>
                         <button
                             onClick={handleUpdatePrices}
-                            className={cn("p-2 rounded-full transition-all flex items-center gap-2 border", minutesRemaining > 0 ? "bg-gray-100 text-gray-400 border-gray-100" : "bg-blue-50 text-blue-600 border-blue-100 active:scale-95")}
+                            className={cn("p-2 rounded-full transition-all flex items-center gap-2 border", minutesRemaining > 0 ? "bg-gray-100 dark:bg-slate-800 text-gray-400 dark:text-slate-500 border-gray-100 dark:border-slate-700" : "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-900 active:scale-95")}
                         >
                             <RefreshCw className={cn("w-5 h-5", isUpdating && "animate-spin")} strokeWidth={2} />
                         </button>
-                        <button onClick={onOpenGuide} className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full text-blue-600 border border-gray-100 active:scale-95 transition-transform"><BookOpen className="w-5 h-5" strokeWidth={2} /></button>
-                        <button onClick={onOpenSettings} className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full text-gray-600 border border-gray-100 active:scale-95 transition-transform"><Settings className="w-5 h-5" strokeWidth={2} /></button>
+                        <button onClick={onOpenGuide} className="p-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full text-blue-600 dark:text-blue-400 border border-gray-100 dark:border-slate-700 active:scale-95 transition-transform"><BookOpen className="w-5 h-5" strokeWidth={2} /></button>
+                        <button onClick={onOpenSettings} className="p-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full text-gray-600 dark:text-slate-300 border border-gray-100 dark:border-slate-700 active:scale-95 transition-transform"><Settings className="w-5 h-5" strokeWidth={2} /></button>
                     </div>
                 </div>
             </div>
@@ -572,12 +575,12 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
             <div className="max-w-md mx-auto px-4 py-6 space-y-8">
 
                 {/* TOTAL CARD */}
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-slate-700/80 flex flex-col items-center justify-center text-center relative overflow-hidden">
                     <div className="absolute top-0 left-0 w-full h-1.5" style={{ backgroundColor: primaryColor }}></div>
-                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Patrimonio Corrente</p>
+                    <p className="text-xs font-bold text-gray-400 dark:text-slate-400 uppercase tracking-widest mb-1">Patrimonio Corrente</p>
                     {/* APPLICAZIONE PRIVACY */}
-                    <p className="text-4xl font-black text-gray-900 tracking-tight">{hide(totalAssets)}</p>
-                    <div className={cn("mt-3 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 border", totalPL >= 0 ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-rose-50 text-rose-700 border-rose-100")}>
+                    <p className="text-4xl font-black text-gray-900 dark:text-slate-100 tracking-tight">{hide(totalAssets)}</p>
+                    <div className={cn("mt-3 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 border", totalPL >= 0 ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900" : "bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border-rose-100 dark:border-rose-900")}>
                         {totalPL >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <ArrowDown className="w-3.5 h-3.5" />}
                         {/* APPLICAZIONE PRIVACY AL P&L MA NON ALLA PERCENTUALE */}
                         <span>{totalPL >= 0 ? '+' : ''}{hide(totalPL)} ({roundCurrency(totalPLPercent)}%)</span>
@@ -599,14 +602,14 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                                         <div className="flex items-center gap-2">
                                             <div className={cn("p-2 rounded-lg", cat.bg)}><cat.icon className={cn("w-5 h-5", cat.color)} /></div>
                                             <div>
-                                                <h2 className="font-bold text-gray-900 text-sm">{cat.label}</h2>
-                                                <div className="h-1 w-12 bg-gray-100 rounded-full mt-1 overflow-hidden"><div className={cn("h-full rounded-full", cat.color.replace('text-', 'bg-'))} style={{ width: `${percentage}%` }}></div></div>
+                                                <h2 className="font-bold text-gray-900 dark:text-slate-100 text-sm">{cat.label}</h2>
+                                                <div className="h-1 w-12 bg-gray-100 dark:bg-slate-700 rounded-full mt-1 overflow-hidden"><div className={cn("h-full rounded-full", cat.color.replace('text-', 'bg-'))} style={{ width: `${percentage}%` }}></div></div>
                                             </div>
                                         </div>
                                         <div className="text-right">
                                             {/* APPLICAZIONE PRIVACY */}
-                                            <p className="font-bold text-gray-900">{hide(categoryTotal)}</p>
-                                            <p className="text-[10px] text-gray-400 font-medium">{percentage.toFixed(1)}%</p>
+                                            <p className="font-bold text-gray-900 dark:text-slate-100">{hide(categoryTotal)}</p>
+                                            <p className="text-[10px] text-gray-400 dark:text-slate-400 font-medium">{percentage.toFixed(1)}%</p>
                                         </div>
                                     </div>
                                     <div className="space-y-3">
@@ -616,20 +619,20 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                                             const plPerc = invAmount > 0 ? (pl / invAmount) * 100 : 0
 
                                             return (
-                                                <div key={item.id} onClick={() => openDetail(item)} className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between group active:scale-[0.98] transition-all cursor-pointer relative hover:border-blue-200 hover:shadow-md">
+                                                <div key={item.id} onClick={() => openDetail(item)} className="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-gray-100 dark:border-slate-700/80 shadow-sm flex items-center justify-between group active:scale-[0.98] transition-all cursor-pointer relative hover:border-blue-200 dark:hover:border-blue-700 hover:shadow-md">
                                                     <div className="min-w-0 pr-4">
                                                         <div className="flex items-center gap-2">
-                                                            <p className="font-bold text-gray-900 text-base truncate">{item.name || item.type}</p>
-                                                            {item.is_automated && <span className="bg-blue-50 text-blue-600 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">Auto</span>}
+                                                            <p className="font-bold text-gray-900 dark:text-slate-100 text-base truncate">{item.name || item.type}</p>
+                                                            {item.is_automated && <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wide">Auto</span>}
                                                         </div>
                                                         <div className="flex flex-col mt-1 gap-1">
-                                                            {item.ticker && <span className="text-[10px] text-gray-400 font-mono font-bold bg-gray-50 px-1.5 py-0.5 rounded w-fit">{item.ticker}</span>}
+                                                            {item.ticker && <span className="text-[10px] text-gray-400 dark:text-slate-400 font-mono font-bold bg-gray-50 dark:bg-slate-900 px-1.5 py-0.5 rounded w-fit">{item.ticker}</span>}
                                                             {invAmount > 0 && (
                                                                 <div className="flex items-center gap-1.5 mt-0.5">
-                                                                    <span className={cn("text-[11px] font-bold", pl >= 0 ? "text-emerald-600" : "text-rose-600")}>
+                                                                    <span className={cn("text-[11px] font-bold", pl >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>
                                                                         {pl >= 0 ? '+' : ''}{hide(pl)}
                                                                     </span>
-                                                                    <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded-md flex items-center gap-0.5 shadow-sm", pl >= 0 ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700")}>
+                                                                    <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded-md flex items-center gap-0.5 shadow-sm", pl >= 0 ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-400" : "bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-400")}>
                                                                         {pl >= 0 ? <ArrowUp className="w-2.5 h-2.5" /> : <ArrowDown className="w-2.5 h-2.5" />}
                                                                         {pl >= 0 ? '+' : ''}{roundCurrency(plPerc)}%
                                                                     </span>
@@ -640,8 +643,16 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                                                     <div className="flex items-center gap-4 shrink-0">
                                                         <div className="text-right">
                                                             {/* APPLICAZIONE PRIVACY */}
-                                                            <span className="font-bold text-gray-900 text-base block">{hide(item.current_value)}</span>
+                                                            <span className="font-bold text-gray-900 dark:text-slate-100 text-base block">{hide(item.current_value)}</span>
                                                             {item.quantity && <span className="text-[10px] text-gray-400 font-medium block">{item.quantity} quote</span>}
+                                                            {item.is_automated && item.updated_at && (
+                                                                <span
+                                                                    className="text-[9px] text-gray-400 font-medium block mt-0.5"
+                                                                    title={new Date(item.updated_at).toLocaleString('it-IT')}
+                                                                >
+                                                                    Agg. {new Date(item.updated_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}
+                                                                </span>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -834,7 +845,7 @@ export default function InvestmentsPage({ onBack, onOpenSettings, onOpenGuide, p
                                     {supportsAutomation && !isManual && (
                                         <div>
                                             <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1">Ticker (Yahoo Finance)</label>
-                                            <input type="text" value={formTicker} onChange={e => setFormTicker(e.target.value.toUpperCase())} placeholder="Es. VWCE.MI" className="w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-mono font-bold text-gray-900 uppercase tracking-wider" required />
+                                            <input type="text" value={formTicker} onChange={e => setFormTicker(e.target.value.toUpperCase())} placeholder="Es. VWCE.DE (Xetra) o VWCE.MI" className="w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-mono font-bold text-gray-900 uppercase tracking-wider" required />
                                             {!editingId && (
                                                 <p className="text-[10px] text-blue-500 mt-1 flex items-center gap-1">
                                                     <Info className="w-3 h-3" /> Se il ticker esiste già, l'acquisto sarà aggiunto alla posizione esistente.

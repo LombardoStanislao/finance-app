@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-200;
+  }
+}
+
 /* INCOLLA QUESTO CODICE QUI SOTTO */
 @layer utilities {
   /* Nasconde la scrollbar per Chrome, Safari e Opera */

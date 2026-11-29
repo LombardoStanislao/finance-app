@@ -86,8 +86,8 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-500">Caricamento...</div>
+      <div className="min-h-screen bg-gray-50 dark:bg-slate-900 flex items-center justify-center">
+        <div className="text-gray-500 dark:text-slate-400">Caricamento...</div>
       </div>
     )
   }
@@ -121,7 +121,7 @@ function App() {
   }
 
   return (
-      <div className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="min-h-screen bg-gray-50 dark:bg-slate-900 flex flex-col transition-colors duration-200">
         <Toaster position="top-center" toastOptions={{ duration: 4000, style: { background: '#333', color: '#fff', borderRadius: '12px' } }} />
         <RecurringEvaluator session={session} />
         <main className="flex-1 pb-20">
@@ -258,13 +258,13 @@ function App() {
 
         {/* PWA UPDATE PROMPT */}
         {needRefresh && (
-          <div className="fixed bottom-24 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-[200] bg-white border border-gray-100 p-4 rounded-2xl shadow-xl flex items-center justify-between animate-in slide-in-from-bottom-5">
+          <div className="fixed bottom-24 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-[200] bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 p-4 rounded-2xl shadow-xl flex items-center justify-between animate-in slide-in-from-bottom-5">
             <div className="flex flex-col">
-              <span className="text-sm font-bold text-gray-900">Aggiornamento app</span>
-              <span className="text-xs text-gray-500">Nuova versione disponibile.</span>
+              <span className="text-sm font-bold text-gray-900 dark:text-slate-100">Aggiornamento app</span>
+              <span className="text-xs text-gray-500 dark:text-slate-400">Nuova versione disponibile.</span>
             </div>
             <div className="flex gap-2">
-              <button onClick={() => setNeedRefresh(false)} className="px-3 py-1.5 text-xs font-medium text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200">Ignora</button>
+              <button onClick={() => setNeedRefresh(false)} className="px-3 py-1.5 text-xs font-medium text-gray-500 dark:text-slate-300 bg-gray-100 dark:bg-slate-700 rounded-lg hover:bg-gray-200 dark:hover:bg-slate-600">Ignora</button>
               <button onClick={() => updateServiceWorker(true)} className="px-3 py-1.5 text-xs font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700">Ricarica</button>
             </div>
           </div>

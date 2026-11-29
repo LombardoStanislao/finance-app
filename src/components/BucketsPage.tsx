@@ -323,28 +323,32 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
     const target = bucket.target_amount || 0
     const progress = target > 0 ? Math.min((bucket.current_balance || 0) / target * 100, 100) : 0
     
-    const cardBg = isTax ? "bg-purple-50/40 border-purple-100" : completed ? "bg-emerald-50/30 border-emerald-100" : "bg-white border-gray-100"
+    const cardBg = isTax
+      ? "bg-purple-50/40 dark:bg-purple-950/30 border-purple-100 dark:border-purple-900/60"
+      : completed
+        ? "bg-emerald-50/30 dark:bg-emerald-950/30 border-emerald-100 dark:border-emerald-900/60"
+        : "bg-white dark:bg-slate-800 border-gray-100 dark:border-slate-700/80"
     
     return (
         <div className={cn("p-4 rounded-xl shadow-sm border transition-transform active:scale-[0.99]", cardBg)}>
             <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2 flex-1 min-w-0 pr-4">
                     {!isTax && (
-                        <div className="text-gray-300 active:text-gray-500 cursor-grab active:cursor-grabbing touch-none p-1 -ml-1 flex-shrink-0 transition-colors">
+                        <div className="text-gray-300 dark:text-slate-600 active:text-gray-500 cursor-grab active:cursor-grabbing touch-none p-1 -ml-1 flex-shrink-0 transition-colors">
                             <GripVertical className="w-5 h-5" />
                         </div>
                     )}
                     <div>
-                        <h3 className={cn("font-bold text-lg leading-tight break-words flex items-center gap-2", completed ? "text-emerald-800" : isTax ? "text-purple-900" : "text-gray-900")}>
-                            {isTax && <Briefcase className="w-4 h-4 text-purple-600 flex-shrink-0" />}
+                        <h3 className={cn("font-bold text-lg leading-tight break-words flex items-center gap-2", completed ? "text-emerald-800 dark:text-emerald-300" : isTax ? "text-purple-900 dark:text-purple-300" : "text-gray-900 dark:text-slate-100")}>
+                            {isTax && <Briefcase className="w-4 h-4 text-purple-600 dark:text-purple-400 flex-shrink-0" />}
                             {bucket.name}
                             {completed && <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />}
                         </h3>
                     <div className="flex items-center gap-2 mt-1.5">
-                        <p className="text-xs text-gray-400 font-medium">Saldo attuale</p>
+                        <p className="text-xs text-gray-400 dark:text-slate-400 font-medium">Saldo attuale</p>
                         {/* Mostra % solo se non è un bucket fiscale (che ha sempre 0% visuale) o se ha valore */}
                         {bucket.distribution_percentage > 0 && !completed && !isTax && (
-                            <span className="px-1.5 py-0.5 bg-blue-50 text-blue-600 text-[10px] rounded-md font-bold uppercase tracking-wide whitespace-nowrap">
+                            <span className="px-1.5 py-0.5 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 text-[10px] rounded-md font-bold uppercase tracking-wide whitespace-nowrap">
                             {bucket.distribution_percentage}%
                             </span>
                         )}
@@ -354,7 +358,7 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                                     e.stopPropagation();
                                     confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 }, colors: ['#10b981', '#34d399', '#ffffff'] });
                                 }}
-                                className="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] rounded-md font-bold uppercase tracking-wide whitespace-nowrap flex items-center gap-1 hover:bg-emerald-200 transition-colors active:scale-95 cursor-pointer shadow-sm"
+                                className="px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 text-[10px] rounded-md font-bold uppercase tracking-wide whitespace-nowrap flex items-center gap-1 hover:bg-emerald-200 transition-colors active:scale-95 cursor-pointer shadow-sm"
                             >
                                 <Lock className="w-3 h-3" /> Target Raggiunto 🎊
                             </button>
@@ -364,11 +368,11 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                     <div className="text-right">
-                        <span className={cn("font-bold text-lg whitespace-nowrap block", completed ? "text-emerald-700" : isTax ? "text-purple-700" : "text-gray-900")}>
+                        <span className={cn("font-bold text-lg whitespace-nowrap block", completed ? "text-emerald-700 dark:text-emerald-400" : isTax ? "text-purple-700 dark:text-purple-300" : "text-gray-900 dark:text-slate-100")}>
                             {formatCurrency(bucket.current_balance || 0)}
                         </span>
                         {target > 0 && (
-                            <span className="text-[10px] text-gray-400 font-medium">
+                            <span className="text-[10px] text-gray-400 dark:text-slate-400 font-medium">
                                 su {formatCurrency(target)}
                             </span>
                         )}
@@ -384,7 +388,7 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                                 setEditBucketTarget(String(roundCurrency(bucket.target_amount || 0)))
                                 setError(null)
                             }}
-                            className="p-2 text-gray-300 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all"
+                            className="p-2 text-gray-300 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 rounded-lg transition-all"
                         >
                             <PenLine className="w-4 h-4" />
                         </button>
@@ -392,7 +396,7 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                         {!isTax && (
                             <button 
                                 onClick={() => handleDeleteBucket(bucket.id)}
-                                className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
+                                className="p-2 text-gray-300 dark:text-slate-500 hover:text-red-500 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/50 rounded-lg transition-all"
                             >
                                 <Trash2 className="w-4 h-4" />
                             </button>
@@ -403,7 +407,7 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
             
             {/* Progress Bar */}
             {target > 0 && (
-                <div className="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-gray-100 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
                     <div 
                         className={cn("h-full rounded-full transition-all duration-500", completed ? "bg-emerald-500" : isTax ? "bg-purple-500" : "bg-blue-600")} 
                         style={{ width: `${progress}%` }} 
@@ -418,14 +422,14 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
   const isEditingSystemBucket = editingBucket && isProTax && ['Aliquota INPS', 'Aliquota Imposta Sostitutiva'].includes(editingBucket.name)
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900 pb-24 transition-colors duration-200">
       {/* HEADER STICKY */}
-      <div className="bg-white sticky top-0 z-20 border-b border-gray-100 shadow-sm px-4 py-4 flex items-center justify-between pt-safe">
+      <div className="bg-white dark:bg-slate-900/95 sticky top-0 z-20 border-b border-gray-100 dark:border-slate-800 shadow-sm px-4 py-4 flex items-center justify-between pt-safe backdrop-blur-md">
         <div className="flex items-center gap-3">
-            <button onClick={onBack} className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors">
-               <ArrowLeft className="w-6 h-6 text-gray-700" />
+            <button onClick={onBack} className="p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors">
+               <ArrowLeft className="w-6 h-6 text-gray-700 dark:text-slate-200" />
             </button>
-            <h1 className="text-xl font-bold text-gray-900">I tuoi Salvadanai</h1>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100">I tuoi Salvadanai</h1>
         </div>
         
         <div className="flex gap-2">
@@ -433,7 +437,7 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
             <div className="relative">
                 <button
                     onClick={() => setIsSortMenuOpen(!isSortMenuOpen)}
-                    className={cn("p-2 rounded-full transition-colors border active:scale-95", isSortMenuOpen ? "bg-blue-50 border-blue-200 text-blue-600" : "bg-gray-50 border-gray-100 text-gray-600 hover:bg-gray-100")}
+                    className={cn("p-2 rounded-full transition-colors border active:scale-95", isSortMenuOpen ? "bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400" : "bg-gray-50 dark:bg-slate-800 border-gray-100 dark:border-slate-700 text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700")}
                 >
                     <ArrowUpDown className="w-5 h-5" strokeWidth={2} />
                 </button>
@@ -441,21 +445,21 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                 {isSortMenuOpen && (
                     <>
                         <div className="fixed inset-0 z-30" onClick={() => setIsSortMenuOpen(false)} />
-                        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 z-40 overflow-hidden animate-in fade-in slide-in-from-top-2">
+                        <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-gray-100 dark:border-slate-700 z-40 overflow-hidden animate-in fade-in slide-in-from-top-2">
                             <div className="p-1">
-                                <button onClick={() => { setSortBy('default'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50", sortBy === 'default' && "bg-blue-50 text-blue-600")}>Standard</button>
-                                <button onClick={() => { setSortBy('name'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50", sortBy === 'name' && "bg-blue-50 text-blue-600")}>Alfabetico</button>
-                                <button onClick={() => { setSortBy('progress-desc'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50", sortBy === 'progress-desc' && "bg-blue-50 text-blue-600")}>Più vicini al target</button>
-                                <button onClick={() => { setSortBy('progress-asc'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50", sortBy === 'progress-asc' && "bg-blue-50 text-blue-600")}>Più lontani al target</button>
-                                <button onClick={() => { setSortBy('balance-desc'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50", sortBy === 'balance-desc' && "bg-blue-50 text-blue-600")}>Saldo (Maggiore)</button>
-                                <button onClick={() => { setSortBy('balance-asc'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50", sortBy === 'balance-asc' && "bg-blue-50 text-blue-600")}>Saldo (Minore)</button>
+                                <button onClick={() => { setSortBy('default'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200", sortBy === 'default' && "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400")}>Standard</button>
+                                <button onClick={() => { setSortBy('name'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200", sortBy === 'name' && "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400")}>Alfabetico</button>
+                                <button onClick={() => { setSortBy('progress-desc'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200", sortBy === 'progress-desc' && "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400")}>Più vicini al target</button>
+                                <button onClick={() => { setSortBy('progress-asc'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200", sortBy === 'progress-asc' && "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400")}>Più lontani al target</button>
+                                <button onClick={() => { setSortBy('balance-desc'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200", sortBy === 'balance-desc' && "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400")}>Saldo (Maggiore)</button>
+                                <button onClick={() => { setSortBy('balance-asc'); setIsSortMenuOpen(false) }} className={cn("w-full text-left px-3 py-2 text-sm rounded-lg font-medium hover:bg-gray-50 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200", sortBy === 'balance-asc' && "bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400")}>Saldo (Minore)</button>
                             </div>
                         </div>
                     </>
                 )}
             </div>
 
-            <button onClick={onOpenSettings} className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors text-gray-600 border border-gray-100 active:scale-95">
+            <button onClick={onOpenSettings} className="p-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full transition-colors text-gray-600 dark:text-slate-300 border border-gray-100 dark:border-slate-700 active:scale-95">
                 <Settings className="w-5 h-5" strokeWidth={2} />
             </button>
         </div>
@@ -464,22 +468,22 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
       <div className="px-4 py-6 max-w-lg mx-auto space-y-6">
         
         {/* CARD RIEPILOGO */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">
+        <div className="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/80 relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-5">
             <Target className="w-32 h-32 text-blue-600" />
           </div>
           <div className="flex items-center gap-2 mb-2 relative z-10">
-            <div className="p-1.5 bg-blue-50 rounded-lg">
-              <PiggyBank className="w-4 h-4 text-blue-600" />
+            <div className="p-1.5 bg-blue-50 dark:bg-blue-950/60 rounded-lg">
+              <PiggyBank className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             </div>
-            <span className="text-sm text-gray-500 font-medium uppercase tracking-wide">Distribuzione Automatica</span>
+            <span className="text-sm text-gray-500 dark:text-slate-400 font-medium uppercase tracking-wide">Distribuzione Automatica</span>
           </div>
           
           <div className="relative z-10 mt-2">
-            <p className="text-3xl font-bold text-gray-900">
+            <p className="text-3xl font-bold text-gray-900 dark:text-slate-100">
               {totalDistributionPercentage.toFixed(1)}%
             </p>
-            <p className={cn("text-xs mt-1 font-medium", totalDistributionPercentage > 100 ? "text-red-500 font-bold" : "text-gray-400")}>
+            <p className={cn("text-xs mt-1 font-medium", totalDistributionPercentage > 100 ? "text-red-500 dark:text-rose-400 font-bold" : "text-gray-400 dark:text-slate-400")}>
               {100 - totalDistributionPercentage >= 0 
                 ? `${roundCurrency(100 - totalDistributionPercentage)}% rimane nella Liquidità`
                 : 'Attenzione: Hai superato il 100%!'}
@@ -493,24 +497,24 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
           {/* SEZIONE ATTIVI */}
           <div className="space-y-3">
             <div className="flex items-center justify-between px-1">
-                <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wider">In Corso</h2>
-                <span className="text-xs text-gray-400 font-medium">{activeBuckets.length} salvadanai</span>
+                <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 uppercase tracking-wider">In Corso</h2>
+                <span className="text-xs text-gray-400 dark:text-slate-400 font-medium">{activeBuckets.length} salvadanai</span>
             </div>
 
             {loading ? (
                 <div className="space-y-3">
-                {[1,2].map(i => <div key={i} className="h-20 bg-gray-200 rounded-xl animate-pulse" />)}
+                {[1,2].map(i => <div key={i} className="h-20 bg-gray-200 dark:bg-slate-800 rounded-xl animate-pulse" />)}
                 </div>
             ) : activeBuckets.length === 0 && completedBuckets.length === 0 && taxBuckets.length === 0 ? (
-                <div className="text-center py-10 bg-white rounded-2xl border border-dashed border-gray-300">
-                <div className="bg-gray-50 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <PiggyBank className="w-6 h-6 text-gray-400" />
+                <div className="text-center py-10 bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-gray-300 dark:border-slate-700">
+                <div className="bg-gray-50 dark:bg-slate-900 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <PiggyBank className="w-6 h-6 text-gray-400 dark:text-slate-500" />
                 </div>
-                <p className="text-gray-500 font-medium">Nessun salvadanaio creato</p>
+                <p className="text-gray-500 dark:text-slate-400 font-medium">Nessun salvadanaio creato</p>
                 </div>
             ) : activeBuckets.length === 0 && completedBuckets.length > 0 ? (
-                <div className="text-center py-6 bg-emerald-50 rounded-2xl border border-emerald-100">
-                    <p className="text-emerald-700 font-medium text-sm">Tutti i tuoi obiettivi sono raggiunti! 🚀</p>
+                <div className="text-center py-6 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-100 dark:border-emerald-900/60">
+                    <p className="text-emerald-700 dark:text-emerald-400 font-medium text-sm">Tutti i tuoi obiettivi sono raggiunti! 🚀</p>
                 </div>
             ) : (
                 <div className="grid gap-3">
@@ -521,12 +525,12 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
 
           {/* SEZIONE BUCKET FISCALI (P.IVA) */}
           {taxBuckets.length > 0 && (
-             <div className="space-y-3 pt-4 border-t border-gray-100">
+             <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-slate-800">
                 <div className="flex items-center justify-between px-1">
-                    <h2 className="text-sm font-bold text-purple-700 uppercase tracking-wider flex items-center gap-2">
+                    <h2 className="text-sm font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider flex items-center gap-2">
                         Accantonamento Tasse <span className="text-lg">💼</span>
                     </h2>
-                    <span className="text-xs text-purple-500 font-medium font-mono bg-purple-50 px-2 py-0.5 rounded">P.IVA</span>
+                    <span className="text-xs text-purple-500 dark:text-purple-300 font-medium font-mono bg-purple-50 dark:bg-purple-950/60 px-2 py-0.5 rounded">P.IVA</span>
                 </div>
                 <div className="grid gap-3">
                     {taxBuckets.map((bucket) => <BucketCard key={bucket.id} bucket={bucket} isTax={true} />)}
@@ -536,12 +540,12 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
 
           {/* SEZIONE COMPLETATI (VISIBILE SOLO SE CE NE SONO) */}
           {completedBuckets.length > 0 && (
-             <div className="space-y-3 pt-4 border-t border-gray-100">
+             <div className="space-y-3 pt-4 border-t border-gray-100 dark:border-slate-800">
                 <div className="flex items-center justify-between px-1">
-                    <h2 className="text-sm font-bold text-emerald-600 uppercase tracking-wider flex items-center gap-2">
+                    <h2 className="text-sm font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider flex items-center gap-2">
                         Traguardi Raggiunti <span className="text-lg">🏆</span>
                     </h2>
-                    <span className="text-xs text-emerald-500 font-medium">{completedBuckets.length} completati</span>
+                    <span className="text-xs text-emerald-500 dark:text-emerald-400 font-medium">{completedBuckets.length} completati</span>
                 </div>
                 <div className="grid gap-3 opacity-90">
                     {completedBuckets.map((bucket) => <BucketCard key={bucket.id} bucket={bucket} completed={true} />)}
@@ -557,7 +561,7 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
               setIsAddFormOpen(true)
               setError(null)
           }}
-          className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 active:scale-95 transition-all flex items-center justify-center gap-2"
+          className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-200 dark:shadow-none active:scale-95 transition-all flex items-center justify-center gap-2"
           style={{ backgroundColor: primaryColor }}
         >
           <Plus className="w-5 h-5" />
@@ -572,30 +576,30 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
             onClick={() => setIsAddFormOpen(false)}
         >
           <div 
-            className="bg-white w-full max-w-md rounded-3xl max-h-[85vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200" 
+            className="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 w-full max-w-md rounded-3xl max-h-[85vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200" 
             onClick={e => e.stopPropagation()}
           >
-            <div className="shrink-0 border-b border-gray-100 px-6 py-4 flex items-center justify-between">
-               <h3 className="text-lg font-bold text-gray-900">Nuovo Salvadanaio</h3>
-               <button onClick={() => setIsAddFormOpen(false)} className="p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
+            <div className="shrink-0 border-b border-gray-100 dark:border-slate-800 px-6 py-4 flex items-center justify-between">
+               <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100">Nuovo Salvadanaio</h3>
+               <button onClick={() => setIsAddFormOpen(false)} className="p-2 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-full transition-colors"><X className="w-5 h-5 text-gray-500 dark:text-slate-300" /></button>
             </div>
             
             <div className="overflow-y-auto p-6">
                 <form onSubmit={handleAddBucket} className="space-y-5">
                 <div>
-                    <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1">Nome Salvadanaio</label>
+                    <label className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase ml-1 block mb-1">Nome Salvadanaio</label>
                     <input
                     type="text"
                     value={newBucketName}
                     onChange={e => setNewBucketName(e.target.value)}
                     placeholder="Es. Fondo Emergenza, Vacanze..."
-                    className="w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-medium text-gray-900"
+                    className="w-full p-4 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-all font-medium text-gray-900 dark:text-slate-100"
                     />
                 </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1">Auto-Distr. (%)</label>
+                        <label className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase ml-1 block mb-1">Auto-Distr. (%)</label>
                         <input
                         type="number"
                         step="0.01" // MODIFICATO: Permette 2 decimali
@@ -604,39 +608,39 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                         value={newBucketDistribution}
                         onChange={e => setNewBucketDistribution(e.target.value)}
                         placeholder="0.00"
-                        className="w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-medium text-gray-900"
+                        className="w-full p-4 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-all font-medium text-gray-900 dark:text-slate-100"
                         />
                     </div>
                     <div>
-                        <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1">Saldo (€)</label>
+                        <label className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase ml-1 block mb-1">Saldo (€)</label>
                         <input
                         type="number"
                         step="0.01"
                         value={newBucketBalance}
                         onChange={e => setNewBucketBalance(e.target.value)}
                         placeholder="0.00"
-                        className="w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-medium text-gray-900"
+                        className="w-full p-4 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-all font-medium text-gray-900 dark:text-slate-100"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1">Target (€) - Opzionale</label>
+                    <label className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase ml-1 block mb-1">Target (€) - Opzionale</label>
                     <input
                     type="number"
                     step="0.01"
                     value={newBucketTarget}
                     onChange={e => setNewBucketTarget(e.target.value)}
                     placeholder="Es. 5000.00"
-                    className="w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-medium text-gray-900"
+                    className="w-full p-4 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-all font-medium text-gray-900 dark:text-slate-100"
                     />
-                    <p className="text-[10px] text-gray-400 mt-1 ml-1">Se raggiunto, l'auto-distribuzione si disattiva (0%)</p>
+                    <p className="text-[10px] text-gray-400 dark:text-slate-400 mt-1 ml-1">Se raggiunto, l'auto-distribuzione si disattiva (0%)</p>
                 </div>
 
                 <div className="pt-2">
                     {/* Error Message */}
                     {error && (
-                        <div className="mb-3 p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2 text-red-600 text-xs font-bold animate-in fade-in slide-in-from-top-2">
+                        <div className="mb-3 p-3 bg-red-50 dark:bg-red-950/60 border border-red-100 dark:border-red-900 rounded-xl flex items-center gap-2 text-red-600 dark:text-rose-400 text-xs font-bold animate-in fade-in slide-in-from-top-2">
                             <AlertTriangle className="w-4 h-4 shrink-0" />
                             {error}
                         </div>
@@ -645,7 +649,7 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                     <button
                     type="submit"
                     disabled={bucketLoading}
-                    className="w-full py-4 bg-blue-600 text-white font-bold rounded-2xl shadow-xl shadow-blue-100 hover:bg-blue-700 active:scale-95 transition-all disabled:opacity-50"
+                    className="w-full py-4 bg-blue-600 text-white font-bold rounded-2xl shadow-xl shadow-blue-100 dark:shadow-none hover:bg-blue-700 active:scale-95 transition-all disabled:opacity-50"
                     style={{ backgroundColor: primaryColor }}
                     >
                     {bucketLoading ? 'Salvataggio...' : 'Crea Salvadanaio'}
@@ -664,12 +668,12 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
             onClick={() => setEditingBucket(null)}
         >
           <div 
-            className="bg-white w-full max-w-md rounded-3xl max-h-[85vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200" 
+            className="bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 w-full max-w-md rounded-3xl max-h-[85vh] flex flex-col shadow-2xl animate-in zoom-in-95 duration-200" 
             onClick={e => e.stopPropagation()}
           >
-            <div className="shrink-0 border-b border-gray-100 px-6 py-4 flex items-center justify-between">
-               <h3 className="text-lg font-bold text-gray-900">Modifica Salvadanaio</h3>
-               <button onClick={() => setEditingBucket(null)} className="p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"><X className="w-5 h-5 text-gray-500" /></button>
+            <div className="shrink-0 border-b border-gray-100 dark:border-slate-800 px-6 py-4 flex items-center justify-between">
+               <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100">Modifica Salvadanaio</h3>
+               <button onClick={() => setEditingBucket(null)} className="p-2 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-full transition-colors"><X className="w-5 h-5 text-gray-500 dark:text-slate-300" /></button>
             </div>
             
             <div className="overflow-y-auto p-6">
@@ -677,20 +681,20 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                 
                 {/* MESSAGGIO INFORMATIVO PER BUCKET DI SISTEMA */}
                 {isEditingSystemBucket && (
-                    <div className="p-3 bg-purple-50 text-purple-700 text-xs font-medium rounded-xl flex items-center gap-2 mb-2 animate-in fade-in">
+                    <div className="p-3 bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-xs font-medium rounded-xl flex items-center gap-2 mb-2 animate-in fade-in">
                         <Briefcase className="w-4 h-4" /> Nome e % sono gestiti automaticamente dal Profilo P.IVA.
                     </div>
                 )}
 
                 <div>
-                    <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1">Nome Salvadanaio</label>
+                    <label className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase ml-1 block mb-1">Nome Salvadanaio</label>
                     <input
                     type="text"
                     disabled={!!isEditingSystemBucket} // DISABILITATO SE DI SISTEMA
                     value={editBucketName}
                     onChange={e => setEditBucketName(e.target.value)}
                     className={cn(
-                        "w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-medium text-gray-900",
+                        "w-full p-4 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-all font-medium text-gray-900 dark:text-slate-100",
                         isEditingSystemBucket && "opacity-50 cursor-not-allowed"
                     )}
                     />
@@ -698,7 +702,7 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1">Auto-Distr. (%)</label>
+                        <label className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase ml-1 block mb-1">Auto-Distr. (%)</label>
                         <input
                         type="number"
                         step="0.01"
@@ -708,39 +712,39 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                         value={editBucketDistribution}
                         onChange={e => setEditBucketDistribution(e.target.value)}
                         className={cn(
-                            "w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-medium text-gray-900",
+                            "w-full p-4 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-all font-medium text-gray-900 dark:text-slate-100",
                             isEditingSystemBucket && "opacity-50 cursor-not-allowed"
                         )}
                         />
                     </div>
                     <div>
-                        <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1">Saldo (€)</label>
+                        <label className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase ml-1 block mb-1">Saldo (€)</label>
                         <input
                         type="number"
                         step="0.01"
                         value={editBucketBalance}
                         onChange={e => setEditBucketBalance(e.target.value)}
-                        className="w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-medium text-gray-900"
+                        className="w-full p-4 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-all font-medium text-gray-900 dark:text-slate-100"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="text-xs text-gray-500 font-bold uppercase ml-1 block mb-1">Target (€) - Opzionale</label>
+                    <label className="text-xs text-gray-500 dark:text-slate-400 font-bold uppercase ml-1 block mb-1">Target (€) - Opzionale</label>
                     <input
                     type="number"
                     step="0.01"
                     value={editBucketTarget}
                     onChange={e => setEditBucketTarget(e.target.value)}
                     placeholder="Es. 5000.00"
-                    className="w-full p-4 bg-gray-50 rounded-xl outline-none border-2 border-transparent focus:border-blue-500 focus:bg-white transition-all font-medium text-gray-900"
+                    className="w-full p-4 bg-gray-50 dark:bg-slate-800 rounded-xl outline-none border-2 border-transparent dark:border-slate-700 focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 transition-all font-medium text-gray-900 dark:text-slate-100"
                     />
                 </div>
 
                 <div className="pt-2">
                     {/* Error Message */}
                     {error && (
-                        <div className="mb-3 p-3 bg-red-50 border border-red-100 rounded-xl flex items-center gap-2 text-red-600 text-xs font-bold animate-in fade-in slide-in-from-top-2">
+                        <div className="mb-3 p-3 bg-red-50 dark:bg-red-950/60 border border-red-100 dark:border-red-900 rounded-xl flex items-center gap-2 text-red-600 dark:text-rose-400 text-xs font-bold animate-in fade-in slide-in-from-top-2">
                             <AlertTriangle className="w-4 h-4 shrink-0" />
                             {error}
                         </div>
@@ -749,7 +753,7 @@ export default function BucketsPage({ onBack, onOpenSettings, primaryColor }: Bu
                     <button
                     type="submit"
                     disabled={bucketLoading}
-                    className="w-full py-4 bg-blue-600 text-white font-bold rounded-2xl shadow-xl shadow-blue-100 hover:bg-blue-700 active:scale-95 transition-all disabled:opacity-50"
+                    className="w-full py-4 bg-blue-600 text-white font-bold rounded-2xl shadow-xl shadow-blue-100 dark:shadow-none hover:bg-blue-700 active:scale-95 transition-all disabled:opacity-50"
                     style={{ backgroundColor: primaryColor }}
                     >
                     {bucketLoading ? 'Aggiornamento...' : 'Salva Modifiche'}

@@ -460,11 +460,11 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
 
     return (
         <div className="fixed inset-0 bg-black/60 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-sm animate-in fade-in" onClick={onClose}>
-            <div className="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl animate-in slide-in-from-bottom-10 duration-300" onClick={(e) => e.stopPropagation()}>
+            <div className="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl border border-transparent dark:border-slate-800 animate-in slide-in-from-bottom-10 duration-300" onClick={(e) => e.stopPropagation()}>
 
-                <div className="shrink-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between rounded-t-3xl sm:rounded-t-3xl z-10">
-                    <h2 className="text-lg font-bold text-gray-900">{editingId ? 'Modifica' : 'Nuova Transazione'}</h2>
-                    <button onClick={onClose} className="p-2 bg-gray-100 hover:bg-gray-200 rounded-full transition-colors"><X className="w-5 h-5 text-gray-600" /></button>
+                <div className="shrink-0 bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 px-6 py-4 flex items-center justify-between rounded-t-3xl sm:rounded-t-3xl z-10">
+                    <h2 className="text-lg font-bold text-gray-900 dark:text-slate-100">{editingId ? 'Modifica' : 'Nuova Transazione'}</h2>
+                    <button onClick={onClose} className="p-2 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-full transition-colors"><X className="w-5 h-5 text-gray-600 dark:text-slate-300" /></button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
@@ -674,7 +674,7 @@ export default function TransactionForm({ isOpen, onClose, onSuccess, primaryCol
                     </form>
                 </div>
 
-                <div className="shrink-0 p-6 border-t border-gray-100 bg-white rounded-b-3xl sm:rounded-b-3xl">
+                <div className="shrink-0 p-6 border-t border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-b-3xl sm:rounded-b-3xl">
                     <button type="submit" form="transaction-form" disabled={loading} className="w-full py-4 bg-gray-900 text-white rounded-2xl font-bold text-lg shadow-xl shadow-gray-200 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed" style={{ backgroundColor: primaryColor.startsWith('#') ? primaryColor : undefined }}>{loading ? 'Salvataggio...' : editingId ? 'Salva Modifiche' : 'Salva Transazione'}</button>
                 </div>
             </div>

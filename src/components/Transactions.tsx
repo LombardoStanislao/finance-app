@@ -119,22 +119,22 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
+    <div className="min-h-screen bg-gray-50 dark:bg-slate-900 pb-24 transition-colors duration-200">
       {/* HEADER STICKY */}
-      <div className="bg-white sticky top-0 z-20 border-b border-gray-100 shadow-sm pt-safe">
+      <div className="bg-white dark:bg-slate-900/95 sticky top-0 z-20 border-b border-gray-100 dark:border-slate-800 shadow-sm pt-safe backdrop-blur-md">
         <div className="max-w-md mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={onBack}
-              className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors"
+              className="p-2 -ml-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-full transition-colors"
             >
-              <ArrowLeft className="w-6 h-6 text-gray-700" />
+              <ArrowLeft className="w-6 h-6 text-gray-700 dark:text-slate-200" />
             </button>
-            <h1 className="text-xl font-bold text-gray-900">Storico</h1>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-slate-100">Storico</h1>
           </div>
           <button
             onClick={onOpenSettings}
-            className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors text-gray-600 border border-gray-100 active:scale-95"
+            className="p-2 bg-gray-50 dark:bg-slate-800 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-full transition-colors text-gray-600 dark:text-slate-300 border border-gray-100 dark:border-slate-700 active:scale-95"
           >
             <Settings className="w-5 h-5" strokeWidth={2} />
           </button>
@@ -144,22 +144,22 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
       <div className="max-w-md mx-auto px-4 py-4 space-y-4">
 
         {/* BARRA DI RICERCA & FILTRI */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 space-y-3">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/80 p-4 space-y-3">
 
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-400" />
             <input
               type="text"
               value={filterSearch}
               onChange={(e) => setFilterSearch(e.target.value)}
               placeholder="Cerca transazioni..."
-              className="w-full bg-gray-50 border-none rounded-xl py-2.5 pl-10 pr-4 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+              className="w-full bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 border border-transparent dark:border-slate-700 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all"
             />
             {filterSearch && (
               <button
                 onClick={() => setFilterSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 bg-gray-100 rounded-full text-gray-400"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 bg-gray-100 dark:bg-slate-700 rounded-full text-gray-400 dark:text-slate-300"
               >
                 <X className="w-3 h-3" />
               </button>
@@ -169,11 +169,11 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
           {/* Categoria Filter Menu */}
           {filterType !== 'transfer' && (
             <div className="relative animate-in fade-in slide-in-from-top-2">
-              <PieChart className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <PieChart className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 dark:text-slate-400" />
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="w-full bg-gray-50 border-none rounded-xl py-2.5 pl-10 pr-4 text-sm font-medium text-gray-700 focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
+                className="w-full bg-gray-50 dark:bg-slate-900 border border-transparent dark:border-slate-700 rounded-xl py-2.5 pl-10 pr-4 text-sm font-medium text-gray-700 dark:text-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
               >
                 <option value="all">Tutte le Categorie</option>
 
@@ -215,21 +215,21 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
           {/* Date Range Filter */}
           <div className="grid grid-cols-2 gap-2">
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 font-bold uppercase pointer-events-none">Da</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-slate-400 font-bold uppercase pointer-events-none">Da</span>
               <input
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                className="w-full bg-gray-50 border-none rounded-xl py-2.5 pl-8 pr-2 text-xs font-medium text-gray-600 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                className="w-full bg-gray-50 dark:bg-slate-900 border border-transparent dark:border-slate-700 rounded-xl py-2.5 pl-8 pr-2 text-xs font-medium text-gray-600 dark:text-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
               />
             </div>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 font-bold uppercase pointer-events-none">A</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400 dark:text-slate-400 font-bold uppercase pointer-events-none">A</span>
               <input
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                className="w-full bg-gray-50 border-none rounded-xl py-2.5 pl-6 pr-2 text-xs font-medium text-gray-600 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                className="w-full bg-gray-50 dark:bg-slate-900 border border-transparent dark:border-slate-700 rounded-xl py-2.5 pl-6 pr-2 text-xs font-medium text-gray-600 dark:text-slate-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all"
               />
             </div>
           </div>
@@ -241,8 +241,8 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
               className={cn(
                 "px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all",
                 filterType === 'all'
-                  ? "bg-gray-900 text-white border-transparent shadow-md"
-                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
+                  ? "bg-gray-900 dark:bg-blue-600 text-white border-transparent shadow-md"
+                  : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700"
               )}
             >
               Tutti
@@ -252,8 +252,8 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
               className={cn(
                 "px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all flex items-center gap-1.5",
                 filterType === 'income'
-                  ? "bg-emerald-500 text-white border-transparent shadow-md shadow-emerald-100"
-                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
+                  ? "bg-emerald-500 text-white border-transparent shadow-md shadow-emerald-100 dark:shadow-none"
+                  : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700"
               )}
             >
               <TrendingUp className="w-3.5 h-3.5" /> Entrate
@@ -263,8 +263,8 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
               className={cn(
                 "px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all flex items-center gap-1.5",
                 filterType === 'expense'
-                  ? "bg-rose-500 text-white border-transparent shadow-md shadow-rose-100"
-                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
+                  ? "bg-rose-500 text-white border-transparent shadow-md shadow-rose-100 dark:shadow-none"
+                  : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700"
               )}
             >
               <TrendingDown className="w-3.5 h-3.5" /> Uscite
@@ -274,8 +274,8 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
               className={cn(
                 "px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap border transition-all flex items-center gap-1.5",
                 filterType === 'transfer'
-                  ? "bg-blue-500 text-white border-transparent shadow-md shadow-blue-100"
-                  : "bg-white text-gray-500 border-gray-200 hover:bg-gray-50"
+                  ? "bg-blue-500 text-white border-transparent shadow-md shadow-blue-100 dark:shadow-none"
+                  : "bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700"
               )}
             >
               <ArrowRightLeft className="w-3.5 h-3.5" /> Transfer
@@ -285,7 +285,7 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
 
         {/* SOMMARIO RICERCA */}
         {!loading && transactions.length > 0 && (filterType !== 'all' || filterCategory !== 'all' || filterSearch.trim() !== '' || dateFrom !== '' || dateTo !== '') && (
-          <div className="bg-gray-900 rounded-2xl p-4 shadow-lg text-white grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2">
+          <div className="bg-gray-900 dark:bg-slate-800 border border-transparent dark:border-slate-700 rounded-2xl p-4 shadow-lg text-white grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2">
             <div className="space-y-1">
               <span className="text-[10px] uppercase font-bold text-gray-400 block">Totale Entrate</span>
               <span className="text-xl font-black text-emerald-400">+{formatCurrency(transactions.filter(t => t.type === 'income').reduce((acc, t) => acc + Math.abs(t.amount), 0))}</span>
@@ -301,29 +301,29 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
         <div className="space-y-3">
           {loading ? (
             <div className="space-y-3">
-              {[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-gray-200 rounded-2xl animate-pulse" />)}
+              {[1, 2, 3, 4].map(i => <div key={i} className="h-24 bg-gray-200 dark:bg-slate-800 rounded-2xl animate-pulse" />)}
             </div>
           ) : transactions.length === 0 ? (
-            <div className="text-center py-16 bg-white rounded-2xl border-2 border-dashed border-gray-100">
-              <div className="bg-gray-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Search className="w-8 h-8 text-gray-300" />
+            <div className="text-center py-16 bg-white dark:bg-slate-800 rounded-2xl border-2 border-dashed border-gray-100 dark:border-slate-700">
+              <div className="bg-gray-50 dark:bg-slate-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Search className="w-8 h-8 text-gray-300 dark:text-slate-600" />
               </div>
-              <p className="text-gray-400 font-medium">Nessuna transazione trovata</p>
-              {(dateFrom || dateTo) && <p className="text-xs text-gray-400 mt-2">Prova a cambiare l'intervallo date</p>}
+              <p className="text-gray-400 dark:text-slate-400 font-medium">Nessuna transazione trovata</p>
+              {(dateFrom || dateTo) && <p className="text-xs text-gray-400 dark:text-slate-500 mt-2">Prova a cambiare l'intervallo date</p>}
             </div>
           ) : (
             transactions.map((t) => (
               <div
                 key={t.id}
                 onClick={() => handleEdit(t)}
-                className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-start justify-between active:scale-[0.99] transition-transform cursor-pointer group"
+                className="bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/80 flex items-start justify-between active:scale-[0.99] transition-transform cursor-pointer group"
               >
                 <div className="flex items-start gap-4 flex-1 min-w-0">
                   <div className={cn(
                     "w-10 h-10 rounded-full flex items-center justify-center shrink-0 mt-1",
-                    t.type === 'income' ? "bg-emerald-50 text-emerald-600" :
-                      t.type === 'transfer' ? "bg-blue-50 text-blue-600" :
-                        "bg-rose-50 text-rose-600"
+                    t.type === 'income' ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400" :
+                      t.type === 'transfer' ? "bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400" :
+                        "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400"
                   )}>
                     {t.type === 'income' ? <TrendingUp className="w-5 h-5" /> :
                       t.type === 'transfer' ? <ArrowRightLeft className="w-5 h-5" /> :
@@ -332,29 +332,29 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
 
                   <div className="flex-1 min-w-0 pr-2">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <h3 className="font-bold text-gray-900 leading-tight break-words">
+                      <h3 className="font-bold text-gray-900 dark:text-slate-100 leading-tight break-words">
                         {t.type === 'transfer'
                           ? (t.description || 'Trasferimento')
                           : (t.description || getCategoryName(t.category_id))}
                       </h3>
                       {t.is_work_related && t.type !== 'transfer' && (
-                        <span className="shrink-0 px-1.5 py-0.5 bg-purple-50 text-purple-600 text-[10px] font-bold uppercase rounded">
+                        <span className="shrink-0 px-1.5 py-0.5 bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 text-[10px] font-bold uppercase rounded">
                           Work
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-400 font-medium">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-400 dark:text-slate-400 font-medium">
                       <Calendar className="w-3 h-3 shrink-0" />
                       <span className="whitespace-nowrap">{formatDate(t.date)}</span>
                       {t.category_id && t.type !== 'transfer' && (
                         <>
-                          <span className="text-gray-300">•</span>
+                          <span className="text-gray-300 dark:text-slate-600">•</span>
                           <span className="truncate max-w-[120px]">{getCategoryName(t.category_id)}</span>
                         </>
                       )}
                       {/* TAG PER INVESTIMENTI */}
                       {t.investment_id && (
-                        <span className="bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded-[4px] text-[10px] font-bold tracking-wide">ASSET</span>
+                        <span className="bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 px-1.5 py-0.5 rounded-[4px] text-[10px] font-bold tracking-wide">ASSET</span>
                       )}
                     </div>
                   </div>
@@ -363,9 +363,9 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
                 <div className="flex flex-col items-end gap-2 shrink-0 ml-2">
                   <span className={cn(
                     "font-bold text-base whitespace-nowrap",
-                    t.type === 'income' ? "text-emerald-600" :
-                      t.type === 'transfer' ? "text-gray-600" :
-                        "text-rose-600"
+                    t.type === 'income' ? "text-emerald-600 dark:text-emerald-400" :
+                      t.type === 'transfer' ? "text-gray-600 dark:text-slate-300" :
+                        "text-rose-600 dark:text-rose-400"
                   )}>
                     {t.type === 'income' ? '+' : t.type === 'expense' ? '-' : ''}
                     {formatCurrency(Math.abs(t.amount))}
@@ -373,7 +373,7 @@ export default function Transactions({ onBack, onOpenSettings, primaryColor }: T
 
                   <button
                     onClick={(e) => handleDelete(t, e)}
-                    className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    className="p-2 text-gray-300 dark:text-slate-600 hover:text-red-500 dark:hover:text-rose-400 hover:bg-red-50 dark:hover:bg-rose-950/50 rounded-lg transition-colors"
                     aria-label="Elimina transazione"
                   >
                     <Trash2 className="w-4 h-4" />

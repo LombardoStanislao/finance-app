@@ -78,15 +78,15 @@ function SortableCategoryItem({
     return (
         <div ref={setNodeRef} style={style} className={cn("group", isDragging && "opacity-50 relative z-50")}>
             <div className={cn(
-                "flex items-center justify-between py-2.5 px-2 border-b border-gray-50 last:border-0 rounded-lg transition-colors",
-                isDragging ? "bg-blue-50 border-blue-100 shadow-sm" : "hover:bg-gray-50 bg-white"
+                "flex items-center justify-between py-2.5 px-2 border-b border-gray-50 dark:border-slate-700/60 last:border-0 rounded-lg transition-colors",
+                isDragging ? "bg-blue-50 dark:bg-blue-950/60 border-blue-100 dark:border-blue-900 shadow-sm" : "hover:bg-gray-50 dark:hover:bg-slate-700/60 bg-white dark:bg-slate-800"
             )}>
                 <div className="flex items-center gap-1 flex-1 min-w-0">
                     {!disabled && (
                          <div 
                             {...attributes} 
                             {...listeners} 
-                            className="cursor-grab active:cursor-grabbing p-2 text-gray-300 hover:text-gray-500 touch-none"
+                            className="cursor-grab active:cursor-grabbing p-2 text-gray-300 dark:text-slate-600 hover:text-gray-500 dark:hover:text-slate-400 touch-none"
                          >
                             <GripVertical className="w-4 h-4" />
                         </div>
@@ -94,7 +94,7 @@ function SortableCategoryItem({
                     {hasChildren ? (
                         <button 
                             onClick={() => onToggleCollapse(category.id)}
-                            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-md transition-colors"
+                            className="p-1 text-gray-400 dark:text-slate-400 hover:text-gray-600 dark:hover:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-700 rounded-md transition-colors"
                         >
                             {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                         </button>
@@ -102,15 +102,15 @@ function SortableCategoryItem({
                         <div className="w-6" />
                     )}
                     <div className="min-w-0 flex items-center gap-2 ml-1">
-                        <p className="font-medium text-gray-900 text-sm truncate select-none">{category.name}</p>
+                        <p className="font-medium text-gray-900 dark:text-slate-100 text-sm truncate select-none">{category.name}</p>
                         {isSystemCategory && <Lock className="w-3 h-3 text-gray-400" />}
                         {category.budget_limit && (
-                            <p className="text-[10px] text-gray-400">
+                            <p className="text-[10px] text-gray-400 dark:text-slate-400">
                                 Budget: €{category.budget_limit.toFixed(0)}
                             </p>
                         )}
                         {hasChildren && isCollapsed && (
-                            <span className="text-[10px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">
+                            <span className="text-[10px] bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-300 px-1.5 py-0.5 rounded-full">
                                 {category.children?.length}
                             </span>
                         )}
@@ -452,13 +452,13 @@ export function CategorySettings() {
     return (
         <div className="space-y-6 animate-in slide-in-from-left-2 duration-300">
             <DndContext sensors={sensors} collisionDetection={closestCorners} onDragEnd={handleDragEnd} modifiers={[restrictToVerticalAxis]}>
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                    <div className="px-5 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
+                <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700/80 overflow-hidden">
+                    <div className="px-5 py-4 border-b border-gray-100 dark:border-slate-700 bg-gray-50/50 dark:bg-slate-900/50 flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                            <Layers className="w-4 h-4 text-orange-600" />
-                            <h2 className="text-sm font-bold text-gray-900 uppercase tracking-wide">Categorie</h2>
+                            <Layers className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+                            <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100 uppercase tracking-wide">Categorie</h2>
                         </div>
-                        <button onClick={() => setSortCategoriesBy(prev => prev === 'rank' ? 'name' : 'rank')} className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg text-xs font-bold text-gray-600 hover:bg-gray-50 transition-colors">
+                        <button onClick={() => setSortCategoriesBy(prev => prev === 'rank' ? 'name' : 'rank')} className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-lg text-xs font-bold text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
                             <ArrowUpDown className="w-3.5 h-3.5" />
                             {sortCategoriesBy === 'name' ? 'A-Z' : 'Manuale'}
                         </button>
@@ -466,40 +466,40 @@ export function CategorySettings() {
                     <div className="p-5 space-y-6">
                         <div className="grid grid-cols-1 gap-6">
                             <div>
-                                <h3 className="text-xs font-bold text-emerald-600 uppercase mb-2 ml-1">Entrate</h3>
-                                <div className="bg-white rounded-xl border border-gray-100 p-2 space-y-1">
+                                <h3 className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase mb-2 ml-1">Entrate</h3>
+                                <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-2 space-y-1">
                                     {renderSortableList(incomeTree)}
                                 </div>
                             </div>
                             <div>
-                                <h3 className="text-xs font-bold text-rose-600 uppercase mb-2 ml-1">Uscite</h3>
-                                <div className="bg-white rounded-xl border border-gray-100 p-2 space-y-1">
+                                <h3 className="text-xs font-bold text-rose-600 dark:text-rose-400 uppercase mb-2 ml-1">Uscite</h3>
+                                <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 p-2 space-y-1">
                                     {renderSortableList(expenseTree)}
                                 </div>
                             </div>
                         </div>
 
-                        <div className="pt-4 border-t border-gray-100">
-                            <p className="text-xs font-bold text-gray-400 uppercase mb-3 text-center">Aggiungi Nuova</p>
+                        <div className="pt-4 border-t border-gray-100 dark:border-slate-700">
+                            <p className="text-xs font-bold text-gray-400 dark:text-slate-400 uppercase mb-3 text-center">Aggiungi Nuova</p>
                             <form onSubmit={handleAddCategory} className="space-y-3">
-                                <div className="flex gap-2 bg-gray-50 p-1 rounded-lg">
-                                    <button type="button" onClick={() => { setNewCategoryType('expense'); setNewCategoryParent('') }} className={cn("flex-1 py-1.5 text-xs font-bold rounded-md transition-all", newCategoryType === 'expense' ? "bg-white text-rose-600 shadow-sm" : "text-gray-400")}>Uscita</button>
-                                    <button type="button" onClick={() => { setNewCategoryType('income'); setNewCategoryParent('') }} className={cn("flex-1 py-1.5 text-xs font-bold rounded-md transition-all", newCategoryType === 'income' ? "bg-white text-emerald-600 shadow-sm" : "text-gray-400")}>Entrata</button>
+                                <div className="flex gap-2 bg-gray-50 dark:bg-slate-900 p-1 rounded-lg">
+                                    <button type="button" onClick={() => { setNewCategoryType('expense'); setNewCategoryParent('') }} className={cn("flex-1 py-1.5 text-xs font-bold rounded-md transition-all", newCategoryType === 'expense' ? "bg-white dark:bg-slate-700 text-rose-600 dark:text-rose-400 shadow-sm" : "text-gray-400")}>Uscita</button>
+                                    <button type="button" onClick={() => { setNewCategoryType('income'); setNewCategoryParent('') }} className={cn("flex-1 py-1.5 text-xs font-bold rounded-md transition-all", newCategoryType === 'income' ? "bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-sm" : "text-gray-400")}>Entrata</button>
                                 </div>
-                                <input type="text" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} required className="w-full p-3 bg-gray-50 rounded-xl text-sm font-medium outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Nome Categoria" />
+                                <input type="text" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} required className="w-full p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-xl text-sm font-medium outline-none border border-transparent dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Nome Categoria" />
                                 <div className="flex gap-2">
-                                    <select value={newCategoryParent} onChange={(e) => setNewCategoryParent(e.target.value)} className="flex-1 p-3 bg-gray-50 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-blue-500 transition-all">
+                                    <select value={newCategoryParent} onChange={(e) => setNewCategoryParent(e.target.value)} className="flex-1 p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-xl text-sm outline-none border border-transparent dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500 transition-all">
                                         <option value="">Principale</option>
                                         {flattenCategories(newCategoryType === 'income' ? incomeTree : expenseTree, 0, undefined, newCategoryType).map(c => (<option key={c.id} value={c.id}>{c.name}</option>))}
                                     </select>
                                     {newCategoryType === 'expense' && (
                                         <div className="w-24 relative">
-                                            <input type="number" value={newCategoryBudget} onChange={(e) => setNewCategoryBudget(e.target.value)} className="w-full p-3 bg-gray-50 rounded-xl text-sm font-medium outline-none focus:bg-white focus:ring-2 transition-all" placeholder="Budget" />
+                                            <input type="number" value={newCategoryBudget} onChange={(e) => setNewCategoryBudget(e.target.value)} className="w-full p-3 bg-gray-50 dark:bg-slate-900 text-gray-900 dark:text-slate-100 rounded-xl text-sm font-medium outline-none border border-transparent dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 transition-all" placeholder="Budget" />
                                         </div>
                                     )}
                                 </div>
-                                {categoryError && <div className="p-3 bg-red-50 border border-red-100 rounded-xl flex items-start gap-2 text-red-600 text-xs font-medium animate-in fade-in slide-in-from-top-1"><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /><span>{categoryError}</span></div>}
-                                <button type="submit" disabled={categoryLoading} className="w-full py-3 bg-blue-50 text-blue-600 rounded-xl font-bold text-sm hover:bg-blue-100 transition-colors flex items-center justify-center gap-2"><Plus className="w-4 h-4" /> Aggiungi</button>
+                                {categoryError && <div className="p-3 bg-red-50 dark:bg-red-950/60 border border-red-100 dark:border-red-900 rounded-xl flex items-start gap-2 text-red-600 dark:text-rose-400 text-xs font-medium animate-in fade-in slide-in-from-top-1"><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" /><span>{categoryError}</span></div>}
+                                <button type="submit" disabled={categoryLoading} className="w-full py-3 bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 rounded-xl font-bold text-sm hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors flex items-center justify-center gap-2"><Plus className="w-4 h-4" /> Aggiungi</button>
                             </form>
                         </div>
                     </div>

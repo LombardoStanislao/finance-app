@@ -46,7 +46,7 @@ export default function BottomNav({ currentView, onNavigate, onAddTransaction, p
             <Icon
             className={cn(
                 "w-6 h-6 transition-colors duration-300",
-                isActive ? "" : "text-gray-400"
+                isActive ? "" : "text-gray-400 dark:text-slate-500"
             )}
             style={isActive ? { color: colorHex, strokeWidth: 2.5 } : { strokeWidth: 2 }}
             />
@@ -54,7 +54,7 @@ export default function BottomNav({ currentView, onNavigate, onAddTransaction, p
         <span
           className={cn(
             "text-[10px] font-semibold transition-colors duration-300",
-            isActive ? "" : "text-gray-400"
+            isActive ? "" : "text-gray-400 dark:text-slate-500"
           )}
           style={isActive ? { color: colorHex } : {}}
         >
@@ -69,7 +69,7 @@ export default function BottomNav({ currentView, onNavigate, onAddTransaction, p
       {/* Spacer per evitare che il contenuto venga coperto dalla navbar */}
       <div className="h-24" /> 
 
-      <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md shadow-[0_-5px_15px_rgba(0,0,0,0.04)] border-t border-gray-100 z-50 pb-safe">
+      <nav className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-[0_-5px_15px_rgba(0,0,0,0.04)] dark:shadow-[0_-5px_20px_rgba(0,0,0,0.35)] border-t border-gray-100 dark:border-slate-800 z-50 pb-safe transition-colors duration-200">
         <div className="max-w-md mx-auto px-4 h-[72px] flex items-center justify-between relative">
           
           {/* Gruppo Sinistra */}

@@ -14,6 +14,17 @@
 			name="description"
 			content="Traccia le tue spese, patrimoni e risparmi" />
 		<title>Le Mie Finanze</title>
+		<script>
+			(function() {
+				try {
+					var saved = localStorage.getItem('theme');
+					var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+					if (saved === 'dark' || (!saved && prefersDark)) {
+						document.documentElement.classList.add('dark');
+					}
+				} catch (e) {}
+			})();
+		</script>
 	</head>
 	<body>
 		<div id="root"></div>
